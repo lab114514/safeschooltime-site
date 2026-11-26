@@ -306,6 +306,7 @@ details.manual textarea{margin:8px 0 4px}
       <h1 id="school-name">示例大学</h1>
     </div>
     <div class="actions">
+      <a id="office-link" href="office.html" class="btn" style="text-decoration:none;color:var(--burn)" data-i18n="officeMode">办公模式</a>
       <select class="lang" id="lang" data-i18n-aria="langAria" aria-label="语言">
         <option value="0">简体中文</option>
         <option value="1">繁體中文</option>
@@ -565,6 +566,7 @@ const LANGS=['zh-CN','zh-TW','en','ja','ko'];
 const LOCALES=['zh-CN','zh-TW','en-US','ja-JP','ko-KR'];
 const LANG_NAMES=['Simplified Chinese','Traditional Chinese','English','Japanese','Korean'];
 const I18N={
+officeMode:['办公模式','辦公模式','Work mode','仕事モード','업무 모드'],
 title:['学费计价器','學費計價器','Tuition Meter','学費メーター','등록금 미터기'],
 themeAria:['外观','外觀','Appearance','外観','화면 모드'],
 thLight:['浅色','淺色','Light','ライト','라이트'],
@@ -1223,6 +1225,7 @@ function renderCurrencyOptions(){
 
 /* fill every element marked data-i18n / data-i18n-aria / data-i18n-ph */
 function applyI18n(){
+  $('office-link').href='office.html?lang='+LANGS[LI]+'&theme='+(document.documentElement.getAttribute('data-tm-theme')||'light');
   document.documentElement.lang=LOCALES[LI];
   document.title=t('title');
   document.querySelectorAll('[data-i18n]').forEach(el=>{
@@ -1251,6 +1254,7 @@ function setTheme(v){
   else document.documentElement.setAttribute('data-tm-theme',v);
   try{localStorage.setItem('tuition-meter-theme',v)}catch(e){}
   $('theme').value=v;
+  $('office-link').href='office.html?lang='+LANGS[LI]+'&theme='+v;
 }
 $('theme').value=document.documentElement.getAttribute('data-tm-theme')||'light';
 $('theme').addEventListener('change',e=>setTheme(e.target.value));

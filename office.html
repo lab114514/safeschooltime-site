@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="light dark">
+<title>工资计时器 · 办公模式</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root{color-scheme:light;--bg:#f3f5ef;--surface:#fffefa;--ink:#192f27;--muted:#54665b;--border:#cfd8cc;--green:#226047;--pale:#e4ecdf;--hero:#153f34;--mint:#c5f6ab;--err:#a43629;--radius:18px;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-dark]{color-scheme:dark;--bg:#111a16;--surface:#1a2620;--ink:#e6efe2;--muted:#aab9ab;--border:#35473c;--green:#a6dfa4;--pale:#2b4032;--hero:#163d32;--mint:#c5f6ab;--err:#ff9f91}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #509a6a;outline-offset:3px}[hidden]{display:none!important}
+.wrap{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,52px)}header{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.mode-switch{display:inline-block;padding:6px 14px;border:1px solid var(--border);border-radius:24px;background:var(--surface);color:var(--green);font-size:.86rem;font-weight:600;text-decoration:none}
+.mode-switch:hover{border-color:var(--green);background:var(--pale)}
+.header-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#office-layout{display:none;width:auto;min-height:34px;padding:5px 8px;font-size:.86rem}
+h1{font-size:clamp(1.8rem,3.2vw,2.7rem);letter-spacing:-.035em;line-height:1.12;margin:13px 0 0}h2{font-size:1.25rem;letter-spacing:-.02em;margin:0}.date{color:var(--muted);font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);gap:18px;align-items:start}.board{display:grid;gap:18px;min-width:0}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(18px,2.4vw,32px)}
+.hero{background:var(--hero);color:#f5faef;border-color:transparent}.head,.row,.month-summary,.actions,.formula{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}.head{align-items:center}.status{display:inline-flex;align-items:center;gap:7px;padding:3px 10px;border:1px solid #7aa091;border-radius:20px;font-size:.8rem;color:#e0eee4}.status::before{content:'';width:7px;height:7px;border-radius:50%;background:#a6b7ac}.status[data-on="true"]::before{background:var(--mint)}
+.amount,.val,.month-value,.date,.timeline{font-variant-numeric:tabular-nums}.amount{font-size:clamp(2.7rem,5.5vw,5.9rem);font-weight:650;line-height:1.13;letter-spacing:-.055em;color:var(--mint);margin:23px 0 20px;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #507368;padding-top:17px;gap:12px}.metrics small{color:#bfd1c7}.metrics .val{display:block;font-size:clamp(1.03rem,1.8vw,1.55rem);font-weight:600;margin-top:2px;overflow-wrap:anywhere}.hero-note{color:#d2e4d7;font-size:.85rem;margin:19px 0 0}
+.month-summary{align-items:center}.month-value{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:650;letter-spacing:-.035em;margin:10px 0 0;overflow-wrap:anywhere}.month-pct{color:var(--green);font-weight:650}.track{height:7px;background:var(--pale);border-radius:8px;margin:15px 0 9px;overflow:hidden}.track i{display:block;background:var(--green);height:100%}.timeline,.formula,.intro,.privacy,legend,.hint,.sepnote{font-size:.86rem;color:var(--muted)}.timeline{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}.formula{margin:20px 0 0;padding-top:15px;border-top:1px solid var(--border);line-height:1.6}.intro{margin:4px 0 18px}.privacy{margin:14px 0 0}
+form label,.field-name,legend{display:block;font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:5px}fieldset{min-width:0;border:0;padding:0;margin:14px 0}legend{padding:0}.field{min-width:0}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.salary{grid-template-columns:minmax(0,1.4fr) minmax(0,.82fr)}
+input:not([type=checkbox]),select{width:100%;border:1px solid var(--border);border-radius:9px;background:var(--surface);padding:8px 10px;min-width:0;min-height:40px;font-variant-numeric:tabular-nums;font-size:16px}input::placeholder{color:var(--muted)}.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.days label{position:relative;display:grid;place-items:center;min-height:36px;border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-weight:500;margin:0;font-size:.8rem}.days label:has(input:checked){color:var(--green);background:var(--pale);border-color:var(--green);font-weight:700}.days label:focus-within{outline:2px solid var(--green);outline-offset:1px}.days input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.break-toggle{display:flex;align-items:center;gap:8px;margin:14px 0 8px}.break-toggle input{accent-color:var(--green);height:16px;width:16px}.actions{align-items:center;justify-content:flex-start;margin-top:18px}button{border-radius:9px;padding:9px 15px;border:1px solid var(--green);background:var(--green);color:var(--surface);font-weight:600}.clear{border:0;background:transparent;color:var(--muted);padding:8px 1px;text-decoration:underline;text-underline-offset:3px}.feedback{color:var(--green);margin:8px 0 0;font-size:.88rem}.feedback.error{color:var(--err)}.feedback:empty{display:none}
+@media(max-width:800px){main{grid-template-columns:1fr}.wrap{max-width:680px;padding:20px 16px 34px}header{margin-bottom:18px}.metrics{gap:8px}.card{padding:20px}.board,main{gap:12px}}
+@media(max-width:390px){.wrap{padding-inline:12px}.date{font-size:.83rem}.card{padding:15px}.metrics{grid-template-columns:1fr 1fr}.metrics>div:last-child{grid-column:1/-1}}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  #office-layout{display:block}
+  .horizontal-layout .wrap{width:100%;padding:clamp(20px,2vw,42px)}
+  .horizontal-layout main{grid-template-columns:minmax(0,1fr)}
+  .horizontal-layout .board{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  .horizontal-layout .card{min-width:0;padding:clamp(20px,1.8vw,34px)}
+  .horizontal-layout .amount{font-size:clamp(3rem,4.5vw,5.6rem)}
+  .horizontal-layout .month-card{display:flex;flex-direction:column}
+  .horizontal-layout .month-value{font-size:clamp(2.4rem,3.5vw,4.4rem);line-height:1.15;margin:23px 0 12px}
+  .horizontal-layout .formula{margin-top:auto}
+  .horizontal-layout .timeline{margin-bottom:18px}
+  .horizontal-layout #pay-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;align-items:start}
+  .horizontal-layout fieldset,.horizontal-layout .break-toggle{margin:0}
+  .horizontal-layout .break-toggle{min-height:1.5em;margin-bottom:5px}
+  .horizontal-layout .form-footer{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding-top:15px;border-top:1px solid var(--border)}
+  .horizontal-layout .form-footer>*{margin:0}
+  .horizontal-layout .form-footer .privacy{margin-inline-start:auto}
+}
+@media (min-width:1440px) and (hover:hover) and (pointer:fine){
+  .horizontal-layout #pay-form{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <a class="mode-switch" href="index.html" data-text="switchToTuition">切换到学费模式</a>
+    <h1 data-text="title">工资计时器</h1>
+  </div>
+  <div class="header-tools">
+    <time class="date" id="date"></time>
+    <select id="office-layout" aria-label="电脑布局">
+      <option value="auto" data-text="layoutAuto" selected>自动布局</option>
+      <option value="vertical" data-text="layoutVertical">竖版</option>
+      <option value="horizontal" data-text="layoutHorizontal">横版</option>
+    </select>
+  </div>
+</header>
+<main>
+<div class="board">
+<section class="card hero" aria-labelledby="earned-heading">
+<div class="head"><h2 id="earned-heading" data-text="today">今天已赚</h2><span class="status" id="status"></span></div>
+<div class="amount" id="today">—</div>
+<div class="metrics"><div><small data-text="second">每秒收入</small><span class="val" id="second">—</span></div><div><small data-text="hour">每小时收入</small><span class="val" id="hour">—</span></div><div><small data-text="todayTime">今日已计薪</small><span class="val" id="time">—</span></div></div>
+<p class="hero-note" id="example" data-text="example">示例按月薪 10,000 元计算。保存你的底薪后即可替换。</p>
+</section>
+<section class="card month-card" aria-labelledby="month-heading">
+<div class="month-summary"><h2 id="month-heading" data-text="month">本月累计收入</h2><span class="month-pct" id="pct"></span></div>
+<div class="month-value" id="monthly">—</div>
+<div class="track" aria-hidden="true"><i id="progress"></i></div>
+<div class="timeline"><span id="elapsed"></span><span id="scheduled"></span></div>
+<p class="formula" data-text="formula">每秒收入 = 本月底薪 ÷ 本月排班的计薪秒数。按设备本地时间估算。</p>
+</section>
+</div>
+<section class="card" aria-labelledby="settings"><h2 id="settings" data-text="settings">底薪与排班</h2><p class="intro" data-text="intro">设置本月的工作时间，休息时段可单独扣除。</p>
+<form id="pay-form" autocomplete="off">
+<div class="inputs salary"><div class="field"><label for="salary" data-text="salary">本月底薪</label><input id="salary" type="number" min="0" step="any" inputmode="decimal" required></div>
+<div class="field"><label for="currency" data-text="currency">币种</label><select id="currency"></select></div></div>
+<fieldset><legend data-text="workdays">每周工作日</legend><div class="days" id="days"></div></fieldset>
+<div class="inputs"><div><label for="start" data-text="start">上班</label><input id="start" type="time" required value="09:00"></div><div><label for="end" data-text="end">下班</label><input id="end" type="time" required value="18:00"></div></div>
+<div>
+<label class="break-toggle"><input id="has-break" type="checkbox" checked><span data-text="unpaid">扣除不计薪休息</span></label>
+<div class="inputs" id="break-fields"><div><label for="break-start" data-text="breakStart">休息开始</label><input id="break-start" type="time" value="12:00"></div><div><label for="break-end" data-text="breakEnd">休息结束</label><input id="break-end" type="time" value="13:00"></div></div>
+</div>
+<div class="form-footer">
+<div class="actions"><button type="submit" data-text="save">保存并计时</button><button type="button" class="clear" id="clear" data-text="clear" hidden>清除本月数据</button></div>
+<p class="feedback" id="feedback" role="status"></p>
+<p class="privacy" data-text="privacy">工资和排班只保存在此浏览器，不上传至云端。</p>
+</div>
+</form></section>
+</main></div>
+<script>
+'use strict';
+const words={
+  layoutLabel:['电脑布局','電腦版面','Desktop layout','デスクトップのレイアウト','데스크톱 레이아웃'],
+  layoutAuto:['自动布局','自動版面','Auto layout','自動レイアウト','자동 레이아웃'],
+  layoutVertical:['竖版','直式','Vertical','縦型','세로형'],
+  layoutHorizontal:['横版','橫式','Horizontal','横型','가로형'],
+  switchToTuition:['切换到学费模式','切換到學費模式','Switch to tuition mode','学費モードに切り替え','학비 모드로 전환'],
+  office:['办公模式','辦公模式','Work','仕事モード','업무 모드'],
+  title:['工资计时器','薪資計時器','Salary meter','給与メーター','급여 타이머'],
+  today:['今天已赚','今天已賺','Earned today','今日の収入','오늘 번 금액'],
+  second:['每秒收入','每秒收入','Per second','1秒あたり','초당 수입'],
+  hour:['每小时收入','每小時收入','Per hour','1時間あたり','시간당 수입'],
+  todayTime:['今日已计薪','今日已計薪','Paid time today','今日の有給時間','오늘 유급 시간'],
+  example:['示例按月薪 10,000 元计算。保存你的底薪后即可替换。','範例按月薪人民幣 10,000 元計算。儲存你的底薪即可替換。','Example based on CNY 10,000 per month. Save your base pay to use your own figures.','月給10,000人民元のサンプルです。基本給を保存すると切り替わります。','월 기본급 10,000위안 예시입니다. 기본급을 저장하면 내 금액으로 바뀝니다.'],
+  month:['本月累计收入','本月累計收入','Earned this month','今月の累計収入','이번 달 누적 수입'],
+  used:['已计薪 {n} 小时','已計薪 {n} 小時','{n} paid hours elapsed','計上済み {n} 時間','누적 유급 시간 {n}시간'],
+  planned:['本月共 {n} 小时','本月共 {n} 小時','{n} hours scheduled','今月の予定 {n} 時間','이번 달 총 {n}시간'],
+  formula:['每秒收入 = 本月底薪 ÷ 本月排班的计薪秒数。按设备本地时间估算。','每秒收入 = 本月底薪 ÷ 本月排班的計薪秒數。依裝置當地時間估算。','Earnings per second = monthly base pay ÷ scheduled paid seconds this month. Uses your device’s local time.','秒給＝今月の基本給÷今月の有給勤務秒数。端末の現地時刻で計算します。','초당 수입 = 이번 달 기본급 ÷ 이번 달 유급 근무 초. 기기 현지 시각 기준입니다.'],
+  settings:['底薪与排班','底薪與排班','Pay & schedule','基本給とシフト','기본급과 근무 일정'],
+  intro:['设置本月的工作时间，休息时段可单独扣除。','設定本月的工作時間，休息時段可單獨扣除。','Set a weekly schedule for this month and optionally deduct an unpaid break.','今月の勤務時間を設定し、必要に応じて休憩を除外できます。','이번 달 근무 시간을 설정하고 무급 휴식 시간을 제외할 수 있습니다.'],
+  salary:['本月底薪','本月底薪','Monthly base pay','今月の基本給','이번 달 기본급'],
+  currency:['币种','幣別','Currency','通貨','통화'],
+  workdays:['每周工作日','每週工作日','Workdays each week','毎週の勤務日','주간 근무일'],
+  start:['上班','上班','Shift starts','始業','출근'],end:['下班','下班','Shift ends','終業','퇴근'],
+  unpaid:['扣除不计薪休息','扣除不計薪休息','Deduct an unpaid break','無給の休憩を除く','무급 휴식 제외'],
+  breakStart:['休息开始','休息開始','Break starts','休憩開始','휴식 시작'],breakEnd:['休息结束','休息結束','Break ends','休憩終了','휴식 종료'],
+  save:['保存并计时','儲存並計時','Save & track','保存して計測','저장하고 계산'],
+  clear:['清除本月数据','清除本月資料','Clear this month','今月のデータを消去','이번 달 데이터 삭제'],
+  privacy:['工资和排班只保存在此浏览器，不上传至云端。','薪資和排班只儲存在此瀏覽器，不上傳至雲端。','Your pay and schedule stay in this browser, on this device.','給与とシフトはこの端末のブラウザにのみ保存されます。','급여와 근무 일정은 이 기기의 브라우저에만 저장됩니다.'],
+  working:['上班中','上班中','On the clock','勤務中','근무 중'],onBreak:['休息中','休息中','On break','休憩中','휴식 중'],off:['非工作时间','非工作時間','Off the clock','勤務時間外','근무 시간 외'],
+  payError:['请输入有效的非负底薪。','請輸入有效的非負底薪。','Enter a valid non-negative base pay.','0以上の有効な基本給を入力してください。','0 이상의 유효한 기본급을 입력하세요.'],
+  daysError:['请至少选择一个工作日。','請至少選擇一個工作日。','Select at least one workday.','勤務日を1日以上選んでください。','근무일을 하나 이상 선택하세요.'],
+  shiftError:['请设置不同的上下班时间。','請設定不同的上下班時間。','Choose different start and end times.','異なる始業・終業時刻を指定してください。','출퇴근 시간을 다르게 설정하세요.'],
+  breakError:['休息须在班次内，且至少留出一分钟计薪时间。','休息須在班次內，且至少留出一分鐘計薪時間。','Keep the break inside the shift and leave at least one paid minute.','休憩はシフト内に設定し、有給時間を1分以上残してください。','휴식은 근무 시간 안에 두고 유급 시간을 1분 이상 남겨 주세요.'],
+  saved:['已保存在本机。','已儲存在本機。','Saved on this device.','この端末に保存しました。','이 기기에 저장했습니다.'],
+  temporary:['此浏览器无法保存，本次打开期间仍可计时。','此瀏覽器無法儲存，本次開啟期間仍可計時。','Storage is unavailable. The meter still works for this session.','保存できません。この画面を閉じるまで計測できます。','저장할 수 없어 현재 세션에서만 계산합니다.'],
+  confirmClear:['清除本月保存的工资和排班？','清除本月儲存的薪資和排班？','Clear this month’s saved pay and schedule?','今月の給与とシフトを消去しますか？','이번 달에 저장한 급여와 일정을 삭제할까요?'],
+  clearError:['无法清除本地记录。','無法清除本機紀錄。','Could not clear local data.','データを消去できませんでした。','로컬 데이터를 삭제하지 못했습니다.']
+};
+const langs=['zh-CN','zh-TW','en','ja','ko'];
+const currencies=['CNY','USD','JPY','KRW','HKD','MOP','EUR','GBP','CHF','CAD','AUD','SGD','TWD'];
+const weekdays=[1,2,3,4,5,6,0];
+const example={salary:10000,currency:'CNY',days:[1,2,3,4,5],start:'09:00',end:'18:00',pause:true,bs:'12:00',be:'13:00'};
+const params=new URLSearchParams(location.search);
+function read(key){try{return localStorage.getItem(key)}catch{return null}}
+const lang=[params.get('lang'),read('tuition-meter-lang'),'zh-CN'].find(v=>langs.includes(v));
+const text=k=>words[k][langs.indexOf(lang)];
+const theme=params.get('theme')||read('tuition-meter-theme')||'light';
+const dark=matchMedia('(prefers-color-scheme:dark)');
+function applyTheme(){document.documentElement.toggleAttribute('data-dark',theme==='dark'||(theme==='auto'&&dark.matches))}
+applyTheme();dark.addEventListener('change',applyTheme);
+const el=id=>document.getElementById(id);
+document.documentElement.lang=lang;
+document.title=text('title')+' · '+text('office');
+document.querySelectorAll('[data-text]').forEach(n=>n.textContent=text(n.dataset.text));
+const layout=el('office-layout');
+const wideScreen=matchMedia('(min-width:1200px)');
+const layoutKey='office-meter-layout';
+const savedLayout=read(layoutKey);
+layout.setAttribute('aria-label',text('layoutLabel'));
+if(savedLayout==='horizontal'||savedLayout==='vertical')layout.value=savedLayout;
+function applyLayout(){
+  const horizontal=layout.value==='horizontal'||(layout.value==='auto'&&wideScreen.matches);
+  document.documentElement.classList.toggle('horizontal-layout',horizontal);
+}
+layout.addEventListener('change',()=>{
+  applyLayout();
+  try{localStorage.setItem(layoutKey,layout.value)}catch{}
+});
+wideScreen.addEventListener('change',applyLayout);
+applyLayout();
+for(const code of currencies)el('currency').add(new Option(code,code));
+const dayName=new Intl.DateTimeFormat(lang,{weekday:'short'});
+const dayFull=new Intl.DateTimeFormat(lang,{weekday:'long'});
+for(const day of weekdays){
+  const d=new Date(2024,0,7+day),label=document.createElement('label'),input=document.createElement('input');
+  input.type='checkbox';input.value=day;input.setAttribute('aria-label',dayFull.format(d));
+  label.append(input,dayName.format(d));el('days').append(label);
+}
+const dayInputs=[...el('days').querySelectorAll('input')];
+function minute(s){return typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?Number(s.slice(0,2))*60+Number(s.slice(3)):NaN}
+function relative(v,from){return (v-from+1440)%1440}
+function issue(c){
+  if(!c||typeof c.salary!=='number'||!Number.isFinite(c.salary)||c.salary<0||!currencies.includes(c.currency))return 'payError';
+  if(!Array.isArray(c.days)||!c.days.length||c.days.some(d=>!weekdays.includes(d)))return 'daysError';
+  const start=minute(c.start),length=relative(minute(c.end),start);
+  if(!length)return 'shiftError';
+  if(typeof c.pause!=='boolean')return 'breakError';
+  if(c.pause){
+    const a=relative(minute(c.bs),start),b=relative(minute(c.be),start);
+    if(!(a<b&&b<=length&&length-(b-a)>=1))return 'breakError';
+  }
+  return '';
+}
+function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+const storageKey=k=>'office-meter-v1:'+k;
+function load(k){try{const c=JSON.parse(read(storageKey(k)));return issue(c)?null:c}catch{return null}}
+// Include the preceding date so an overnight shift is split at the calendar-month boundary.
+function schedule(date,c){
+  const y=date.getFullYear(),m=date.getMonth(),first=+new Date(y,m,1),end=+new Date(y,m+1,1);
+  const paid=[],breaks=[],start=minute(c.start),length=relative(minute(c.end),start);
+  for(let day=0;day<=new Date(y,m+1,0).getDate();day++){
+    if(!c.days.includes(new Date(y,m,day).getDay()))continue;
+    const stamp=offset=>+new Date(y,m,day,0,start+offset);
+    const add=(list,a,b)=>{const l=Math.max(first,stamp(a)),r=Math.min(end,stamp(b));if(r>l)list.push([l,r])};
+    if(!c.pause){add(paid,0,length);continue}
+    const a=relative(minute(c.bs),start),b=relative(minute(c.be),start);
+    add(paid,0,a);add(breaks,a,b);add(paid,b,length);
+  }
+  const total=paid.reduce((sum,[a,b])=>sum+(b-a)/1000,0);
+  return {paid,breaks,total};
+}
+function earnings(now,c,model){
+  const midnight=+new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let elapsed=0,today=0,working=false;
+  for(const [a,b] of model.paid){
+    const until=Math.min(+now,b);
+    elapsed+=Math.max(0,until-a)/1000;
+    today+=Math.max(0,until-Math.max(a,midnight))/1000;
+    if(a<=now&&now<b)working=true;
+  }
+  const rate=model.total?c.salary/model.total:0;
+  return {rate,elapsed,today,monthly:model.total?c.salary*(elapsed/model.total):0,daily:model.total?c.salary*(today/model.total):0,status:working?'working':model.breaks.some(([a,b])=>a<=now&&now<b)?'onBreak':'off'};
+}
+let key,personal,plan,money,perSec;
+const decimal=new Intl.NumberFormat(lang,{maximumFractionDigits:1});
+const dateFormat=new Intl.DateTimeFormat(lang,{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+function showBreak(){el('break-fields').hidden=!el('has-break').checked;for(const id of ['break-start','break-end'])el(id).required=el('has-break').checked}
+function fill(c){
+  el('salary').value=personal?String(c.salary):'';el('currency').value=c.currency;
+  for(const d of dayInputs)d.checked=c.days.includes(Number(d.value));
+  el('start').value=c.start;el('end').value=c.end;el('has-break').checked=c.pause;
+  el('break-start').value=c.bs;el('break-end').value=c.be;showBreak();
+}
+function configure(date){
+  const c=personal||example;plan=schedule(date,c);
+  money=new Intl.NumberFormat(lang,{style:'currency',currency:c.currency});
+  const rate=plan.total?c.salary/plan.total:0;
+  const precision=rate>0?Math.min(10,Math.max(4,Math.ceil(-Math.log10(rate))+2)):4;
+  perSec=new Intl.NumberFormat(lang,{style:'currency',currency:c.currency,minimumFractionDigits:precision,maximumFractionDigits:precision});
+  el('example').hidden=!!personal;el('clear').hidden=!personal;
+}
+function clock(s){s=Math.floor(s);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function render(){
+  const date=new Date(),next=monthKey(date);
+  if(next!==key){key=next;personal=load(key);configure(date);fill(personal||example);el('feedback').textContent=''}
+  const v=earnings(date,personal||example,plan);
+  el('today').textContent=money.format(v.daily);el('monthly').textContent=money.format(v.monthly);
+  el('second').textContent=perSec.format(v.rate);el('hour').textContent=money.format(v.rate*3600);
+  el('time').textContent=clock(v.today);el('status').textContent=text(v.status);el('status').dataset.on=String(v.status==='working');
+  const pct=plan.total?100*v.elapsed/plan.total:0;
+  el('pct').textContent=decimal.format(pct)+'%';el('progress').style.width=pct+'%';
+  el('elapsed').textContent=text('used').replace('{n}',decimal.format(v.elapsed/3600));
+  el('scheduled').textContent=text('planned').replace('{n}',decimal.format(plan.total/3600));
+  el('date').textContent=dateFormat.format(date);
+}
+function feedback(k,error=false){el('feedback').textContent=text(k);el('feedback').classList.toggle('error',error)}
+el('has-break').addEventListener('change',showBreak);
+el('pay-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const now=new Date();
+  if(monthKey(now)!==key){render();return}
+  const c={salary:el('salary').valueAsNumber,currency:el('currency').value,days:dayInputs.filter(i=>i.checked).map(i=>Number(i.value)),start:el('start').value,end:el('end').value,pause:el('has-break').checked,bs:el('break-start').value,be:el('break-end').value};
+  const problem=issue(c);
+  if(problem){feedback(problem,true);({daysError:dayInputs[0],breakError:el('break-start'),shiftError:el('end'),payError:el('salary')})[problem].focus();return}
+  personal=c;configure(now);render();
+  try{localStorage.setItem(storageKey(key),JSON.stringify(c));feedback('saved')}catch{feedback('temporary',true)}
+});
+el('clear').addEventListener('click',()=>{
+  if(!confirm(text('confirmClear')))return;
+  try{localStorage.removeItem(storageKey(key))}catch{feedback('clearError',true);return}
+  key=null;render();el('salary').focus();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+window.addEventListener('pageshow',render);
+window.addEventListener('storage',e=>{if(e.key===storageKey(key)||e.key===null){key=null;render()}});
+render();setInterval(render,1000);
+</script>
+</body></html>
