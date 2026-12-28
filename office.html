@@ -8,82 +8,484 @@
 <title>工资计时器 · 办公模式</title>
 <link rel="icon" href="favicon.ico">
 <style>
-:root{color-scheme:light;--bg:#f3f5ef;--surface:#fffefa;--ink:#192f27;--muted:#54665b;--border:#cfd8cc;--green:#226047;--pale:#e4ecdf;--hero:#153f34;--mint:#c5f6ab;--err:#a43629;--radius:18px;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-:root[data-dark]{color-scheme:dark;--bg:#111a16;--surface:#1a2620;--ink:#e6efe2;--muted:#aab9ab;--border:#35473c;--green:#a6dfa4;--pale:#2b4032;--hero:#163d32;--mint:#c5f6ab;--err:#ff9f91}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #509a6a;outline-offset:3px}[hidden]{display:none!important}
-.wrap{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,52px)}header{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:24px}
-.mode-switch{display:inline-block;padding:6px 14px;border:1px solid var(--border);border-radius:24px;background:var(--surface);color:var(--green);font-size:.86rem;font-weight:600;text-decoration:none}
-.mode-switch:hover{border-color:var(--green);background:var(--pale)}
-.header-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-#office-layout{display:none;width:auto;min-height:34px;padding:5px 8px;font-size:.86rem}
-h1{font-size:clamp(1.8rem,3.2vw,2.7rem);letter-spacing:-.035em;line-height:1.12;margin:13px 0 0}h2{font-size:1.25rem;letter-spacing:-.02em;margin:0}.date{color:var(--muted);font-variant-numeric:tabular-nums}
-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);gap:18px;align-items:start}.board{display:grid;gap:18px;min-width:0}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(18px,2.4vw,32px)}
-.hero{background:var(--hero);color:#f5faef;border-color:transparent}.head,.row,.month-summary,.actions,.formula{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}.head{align-items:center}.status{display:inline-flex;align-items:center;gap:7px;padding:3px 10px;border:1px solid #7aa091;border-radius:20px;font-size:.8rem;color:#e0eee4}.status::before{content:'';width:7px;height:7px;border-radius:50%;background:#a6b7ac}.status[data-on="true"]::before{background:var(--mint)}
-.amount,.val,.month-value,.date,.timeline{font-variant-numeric:tabular-nums}.amount{font-size:clamp(2.7rem,5.5vw,5.9rem);font-weight:650;line-height:1.13;letter-spacing:-.055em;color:var(--mint);margin:23px 0 20px;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #507368;padding-top:17px;gap:12px}.metrics small{color:#bfd1c7}.metrics .val{display:block;font-size:clamp(1.03rem,1.8vw,1.55rem);font-weight:600;margin-top:2px;overflow-wrap:anywhere}.hero-note{color:#d2e4d7;font-size:.85rem;margin:19px 0 0}
-.month-summary{align-items:center}.month-value{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:650;letter-spacing:-.035em;margin:10px 0 0;overflow-wrap:anywhere}.month-pct{color:var(--green);font-weight:650}.track{height:7px;background:var(--pale);border-radius:8px;margin:15px 0 9px;overflow:hidden}.track i{display:block;background:var(--green);height:100%}.timeline,.formula,.intro,.privacy,legend,.hint,.sepnote{font-size:.86rem;color:var(--muted)}.timeline{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}.formula{margin:20px 0 0;padding-top:15px;border-top:1px solid var(--border);line-height:1.6}.intro{margin:4px 0 18px}.privacy{margin:14px 0 0}
-form label,.field-name,legend{display:block;font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:5px}fieldset{min-width:0;border:0;padding:0;margin:14px 0}legend{padding:0}.field{min-width:0}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.salary{grid-template-columns:minmax(0,1.4fr) minmax(0,.82fr)}
-input:not([type=checkbox]),select{width:100%;border:1px solid var(--border);border-radius:9px;background:var(--surface);padding:8px 10px;min-width:0;min-height:40px;font-variant-numeric:tabular-nums;font-size:16px}input::placeholder{color:var(--muted)}.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.days label{position:relative;display:grid;place-items:center;min-height:36px;border:1px solid var(--border);border-radius:7px;color:var(--muted);cursor:pointer;font-weight:500;margin:0;font-size:.8rem}.days label:has(input:checked){color:var(--green);background:var(--pale);border-color:var(--green);font-weight:700}.days label:focus-within{outline:2px solid var(--green);outline-offset:1px}.days input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.break-toggle{display:flex;align-items:center;gap:8px;margin:14px 0 8px}.break-toggle input{accent-color:var(--green);height:16px;width:16px}.actions{align-items:center;justify-content:flex-start;margin-top:18px}button{border-radius:9px;padding:9px 15px;border:1px solid var(--green);background:var(--green);color:var(--surface);font-weight:600}.clear{border:0;background:transparent;color:var(--muted);padding:8px 1px;text-decoration:underline;text-underline-offset:3px}.feedback{color:var(--green);margin:8px 0 0;font-size:.88rem}.feedback.error{color:var(--err)}.feedback:empty{display:none}
-@media(max-width:800px){main{grid-template-columns:1fr}.wrap{max-width:680px;padding:20px 16px 34px}header{margin-bottom:18px}.metrics{gap:8px}.card{padding:20px}.board,main{gap:12px}}
-@media(max-width:390px){.wrap{padding-inline:12px}.date{font-size:.83rem}.card{padding:15px}.metrics{grid-template-columns:1fr 1fr}.metrics>div:last-child{grid-column:1/-1}}
-@media (min-width:1100px) and (hover:hover) and (pointer:fine){
-  #office-layout{display:block}
-  .horizontal-layout .wrap{width:100%;padding:clamp(20px,2vw,42px)}
-  .horizontal-layout main{grid-template-columns:minmax(0,1fr)}
-  .horizontal-layout .board{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
-  .horizontal-layout .card{min-width:0;padding:clamp(20px,1.8vw,34px)}
-  .horizontal-layout .amount{font-size:clamp(3rem,4.5vw,5.6rem)}
-  .horizontal-layout .month-card{display:flex;flex-direction:column}
-  .horizontal-layout .month-value{font-size:clamp(2.4rem,3.5vw,4.4rem);line-height:1.15;margin:23px 0 12px}
-  .horizontal-layout .formula{margin-top:auto}
-  .horizontal-layout .timeline{margin-bottom:18px}
-  .horizontal-layout #pay-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;align-items:start}
-  .horizontal-layout fieldset,.horizontal-layout .break-toggle{margin:0}
-  .horizontal-layout .break-toggle{min-height:1.5em;margin-bottom:5px}
-  .horizontal-layout .form-footer{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding-top:15px;border-top:1px solid var(--border)}
-  .horizontal-layout .form-footer>*{margin:0}
-  .horizontal-layout .form-footer .privacy{margin-inline-start:auto}
+/* ==========================================================================
+   工资计时器 · 办公模式 (2026 Precision Studio Redesign)
+   Paired with 学费计价器: clean alabaster gallery canvas, crisp white cards,
+   botanical emerald accents, true obsidian dark mode, geometric tabular figures.
+   ========================================================================== */
+:root{
+  color-scheme:light;
+  --bg:#F5F7F5;--bg-subtle:#E9EFEA;--surface:#FFFFFF;--surface-2:#F7FAF8;--surface-3:#EDF3EF;
+  --ink:#111714;--ink-2:#34433C;--muted:#687870;
+  --border:rgba(17,23,20,.085);--border-strong:rgba(17,23,20,.15);
+  --green:#0E7A56;--green-hi:#149469;--green-hover:#0A6345;
+  --pale:#E6F6EF;--pale-soft:#C7EBDB;--off:#F3F6F4;
+  --mint:#C8FAD2;--err:#B43225;--dot:#EA580C;
+  --shadow-xs:0 1px 2px rgba(17,23,20,.04);
+  --shadow:0 1px 2px rgba(17,23,20,.04),0 10px 28px -16px rgba(17,23,20,.11);
+  --shadow-hero:0 24px 54px -26px rgba(6,38,28,.45),0 6px 18px -12px rgba(6,38,28,.22);
+  --shadow-lg:0 28px 64px -24px rgba(17,23,20,.26);
+  --r-xl:24px;--radius:20px;--r-sm:11px;
+  --pad:clamp(20px,2vw,30px);--gap:16px;
+  --cjk:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC";
+  --font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",var(--cjk),system-ui,sans-serif;
+  --font-num:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",var(--cjk),system-ui,sans-serif;
+  --ico-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23687870' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  font:15px/1.55 var(--font-body);font-variant-numeric:tabular-nums;
 }
-@media (min-width:1440px) and (hover:hover) and (pointer:fine){
-  .horizontal-layout #pay-form{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) repeat(2,minmax(0,1fr))}
+:root[data-dark]{
+  color-scheme:dark;
+  --bg:#090B0A;--bg-subtle:#111513;--surface:#121715;--surface-2:#181F1C;--surface-3:#202925;
+  --ink:#F3F8F5;--ink-2:#CAD7D0;--muted:#889990;
+  --border:rgba(255,255,255,.085);--border-strong:rgba(255,255,255,.16);
+  --green:#34D399;--green-hi:#4ADEA7;--green-hover:#10B981;
+  --pale:rgba(52,211,153,.14);--pale-soft:rgba(52,211,153,.26);--off:#17201C;
+  --err:#FF9E92;--dot:#FB923C;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.4);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 14px 32px -18px rgba(0,0,0,.72);
+  --shadow-hero:0 0 0 1px rgba(52,211,153,.16),0 28px 60px -28px rgba(0,0,0,.9);
+  --shadow-lg:0 32px 72px -20px rgba(0,0,0,.85);
+  --ico-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23889990' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
 }
+*{box-sizing:border-box}
+body,h1,h2,h3,p,fieldset{margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{
+  content:"";position:fixed;inset:0 0 auto;height:460px;z-index:-1;pointer-events:none;
+  background:radial-gradient(52% 90% at 14% 0%,color-mix(in srgb,var(--green) 7%,transparent),transparent 72%);
+}
+button,a,select,input{font:inherit;color:inherit}
+button,a,select{cursor:pointer}
+button,a,select{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:7px 15px;min-height:38px;text-decoration:none;
+  background:var(--surface);color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.2;
+  border:1px solid var(--border-strong);border-radius:999px;box-shadow:var(--shadow-xs);
+  transition:background .15s,border-color .15s,color .15s,transform .1s;
+}
+button:hover,a:hover,select:hover{background:var(--surface);border-color:color-mix(in srgb,var(--green) 55%,var(--border-strong));color:var(--green)}
+button:active,a:active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default;transform:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+.primary,.primary:hover{
+  color:#fff;background:linear-gradient(180deg,#128A62,#0C6F4E);border-color:transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px -8px rgba(12,111,78,.6);
+}
+.primary:hover{background:linear-gradient(180deg,#0E7855,#085C40);color:#fff}
+:root[data-dark] .primary,:root[data-dark] .primary:hover{background:linear-gradient(180deg,#169B6F,#0E7A56);color:#fff}
+:root[data-dark] .primary:hover{background:linear-gradient(180deg,#1AB07E,#118F65)}
+.icon{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.95;flex:none}
+
+.wrap{
+  max-width:980px;margin:auto;
+  padding-block:18px 44px;
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));
+}
+header,.header-tools,.brand,.head,.row,h2,.actions,.next-event,.legend,.quip-row,.quip-actions,.pair,footer,#presets{display:flex;align-items:center}
+header,.row,footer{justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);gap:14px}
+.brand{gap:12px}
+.brand>svg{flex:none;width:42px;height:42px;border-radius:13px;box-shadow:0 8px 18px -10px rgba(10,64,48,.45)}
+h1{line-height:1.18;letter-spacing:-.03em;font-size:clamp(22px,2.3vw,28px);font-weight:800}
+#date,.row,.legend,.calc-heading p,#plan-size,#detail-note,.intro,.privacy,.feedback,.estimate,footer{color:var(--muted);font-size:13px}
+#date{display:block;margin-top:2px;font-size:12.5px}
+.header-tools{flex-wrap:wrap;gap:7px}
+.switch{
+  min-height:36px;padding:5px 14px;font-size:13px;
+  color:var(--green);background:var(--pale);border-color:var(--pale-soft);box-shadow:none;
+}
+.switch:hover{border-color:var(--green);background:var(--pale-soft)}
+select{
+  -webkit-appearance:none;appearance:none;min-height:36px;padding:5px 28px 5px 12px;
+  font-size:13px;color:var(--ink-2);border-color:var(--border);
+  background:var(--surface) var(--ico-chev) no-repeat right 8px center/15px;
+}
+select:hover{border-color:var(--border-strong);color:var(--ink)}
+.layout-box{display:none}
+#hide-pay{min-height:36px;padding-inline:13px;font-size:13px}
+#hide-pay[aria-pressed=false] .strike,#pause-quips[aria-pressed=true] .playing,#pause-quips[aria-pressed=false] .paused{display:none}
+
+main,.board{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);min-width:0;padding:var(--pad);box-shadow:var(--shadow)}
+h2{font-weight:740;gap:9px;color:var(--ink);font-size:16.5px;line-height:1.35;letter-spacing:-.01em}
+h2 .icon{
+  width:28px;height:28px;padding:6px;border-radius:9px;
+  background:var(--pale);color:var(--green);box-shadow:inset 0 0 0 1px var(--pale-soft);
+}
+h3{font-size:15px;line-height:1.4;color:var(--ink);font-weight:700}
+
+/* ---------- hero studio console (sleek deep pine-obsidian with geometric display figures) ---------- */
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;
+  background:
+    radial-gradient(58% 85% at 88% 36%,rgba(28,154,108,.36) 0%,transparent 72%),
+    radial-gradient(60% 60% at 6% 110%,rgba(120,240,175,.1),transparent 65%),
+    linear-gradient(135deg,#0B1F1A 0%,#10332A 100%);
+  color:#F2FFF6;border:0;border-radius:var(--r-xl);padding:0;box-shadow:var(--shadow-hero);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(200,250,210,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(200,250,210,.045) 1px,transparent 1px);
+  background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(125deg,transparent 28%,#000);mask-image:linear-gradient(125deg,transparent 28%,#000);
+}
+.hero::after{
+  content:'';position:absolute;inset:0 0 auto;height:3px;
+  background:linear-gradient(90deg,#34D399,#A7F3D0 55%,transparent);opacity:.85;
+}
+.hero-top{position:relative;padding:calc(var(--pad) + 2px) var(--pad) 0;flex:1;min-height:clamp(198px,15vw,264px)}
+.head{gap:8px;flex-wrap:wrap;width:62%}
+.hero h2{color:#CCE8D8;font-size:14.5px;font-weight:650}
+.status,#example{
+  border:0;border-radius:999px;display:inline-flex;align-items:center;gap:7px;
+  padding:4px 11px;font-size:12px;min-height:0;font-weight:650;line-height:1.45;
+  background:rgba(255,255,255,.1);color:#E8F8EB;box-shadow:none;
+}
+.status::before{content:'';border-radius:100%;width:7px;height:7px;background:#FCD34D}
+.status[data-on=true]{background:rgba(52,211,153,.2);color:var(--mint)}
+.status[data-on=true]::before{background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.28),0 0 10px #34D399;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+#example{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#D6EFE0}
+#example:hover{background:rgba(255,255,255,.14);color:#fff}
+.amount{
+  font-family:var(--font-num);font-variant-numeric:tabular-nums;
+  font-size:clamp(3rem,5.2vw,5.6rem);font-weight:800;line-height:1.06;letter-spacing:-.05em;
+  color:var(--mint);text-shadow:0 0 32px rgba(140,250,180,.22);margin:16px 0 10px;overflow-wrap:anywhere;max-width:60%;
+}
+.amount[data-size=mid]{font-size:clamp(2.1rem,3.8vw,4.4rem)}
+.amount[data-size=long]{font-size:clamp(1.7rem,2.9vw,3.2rem)}
+.next-event{gap:5px 10px;flex-wrap:wrap;width:59%;color:#BFE0CE;font-size:14px}
+.next-event b{font-family:var(--font-num);font-size:16px;font-weight:700;color:#fff;letter-spacing:-.02em}
+.desk{position:absolute;right:1.6%;width:41.5%;bottom:-6px;max-height:101%;overflow:visible;pointer-events:none;filter:drop-shadow(0 12px 24px rgba(3,20,14,.38))}
+.eyes{transform-origin:231px 90px;animation:blink 5s infinite}
+.steam{animation:steam 4s ease-in-out infinite}
+.desk.asleep .eyes,.desk:not(.asleep) .doze{display:none}
+@keyframes blink{0%,92%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.05)}}
+@keyframes steam{0%,100%{transform:translateY(2px);opacity:.38}50%{transform:translateY(-4px);opacity:.9}}
+
+/* 3 glassmorphic metric pills inside hero (echoing index.html's chronograph strip) */
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px var(--pad) 18px;padding:0;border:0}
+.metrics div{
+  padding:11px 14px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);min-width:0;
+}
+.metrics small{color:#A8CFC0;font-size:12px}
+.metrics strong{display:block;overflow-wrap:anywhere;font-family:var(--font-num);font-size:clamp(17px,1.65vw,22px);font-weight:740;letter-spacing:-.025em;margin-top:3px;color:#F8FFF9}
+.quip-row{gap:10px;background:rgba(0,18,13,.36);border-top:1px solid rgba(255,255,255,.08);padding:12px var(--pad);min-height:58px}
+.quip-row>.icon{color:#6EE7B7;width:18px;height:18px}
+#quip{font-size:14px;flex:1;color:#E3F5E8;overflow-wrap:anywhere}
+.quip-actions{gap:2px}
+.quip-actions button{border:0;color:#A7F3D0;padding:6px 9px;min-height:34px;background:transparent;box-shadow:none;font-size:13px;gap:5px;border-radius:999px}
+.quip-actions button:hover{background:rgba(255,255,255,.1);color:#D1FAE5}
+.quip-actions button:focus-visible,.hero button:focus-visible{outline-color:#6EE7B7}
+
+/* ---------- month & weekly bar card ---------- */
+.month-card{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--pad);align-items:center}
+.month-value{font-family:var(--font-num);font-size:clamp(28px,2.9vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.04em;margin:14px 0 12px;overflow-wrap:anywhere}
+#pct,#week-total{font-family:var(--font-num);color:var(--green);font-weight:750}
+#pct{padding:1px 8px;border-radius:999px;background:var(--pale);font-size:12.5px}
+.track,#shift-track{border-radius:999px;height:9px;background:var(--bg-subtle);overflow:hidden;margin:10px 0}
+.track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#34D399,var(--green))}
+.week{border-inline-start:1px solid var(--border);padding-left:var(--pad)}
+#week-chart{display:flex;gap:4%;align-items:stretch;padding-top:16px;height:148px}
+.bar{display:grid;grid-template-rows:1fr auto;align-items:end;justify-items:center;background:none;border:0;box-shadow:none;min-width:0;width:100%;padding:4px 0 2px;border-radius:10px;gap:8px;color:var(--muted);font-size:12px;font-weight:600}
+.bar i{width:100%;max-width:24px;min-height:6px;border-radius:999px;position:relative;background:var(--bg-subtle);overflow:hidden}
+.bar i b{display:block;position:absolute;inset:auto 0 0;background:linear-gradient(180deg,#34D399,#10B981);border-radius:inherit}
+.bar.active{color:var(--green);font-weight:760}
+.bar.active i b{background:linear-gradient(180deg,#149469,var(--green))}
+.bar.active i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--green)}
+.bar:disabled{opacity:.35}
+.bar:hover:not(:disabled){background:var(--surface-2);color:var(--ink)}
+
+/* ---------- schedule calendar ---------- */
+.schedule{display:flex;flex-direction:column}
+.text-btn,.clear{border:none;box-shadow:none;border-radius:999px;padding:5px 10px;min-height:32px;background:transparent;font-size:13px}
+.text-btn{color:var(--green)}
+.text-btn:hover{background:var(--pale)}
+.clear{color:var(--muted)}
+#clear{color:var(--err)}
+#plan-size{margin-top:6px}
+#weekdays,#calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,.5vw,8px)}
+#weekdays{text-align:center;font-size:12px;font-weight:650;color:var(--muted);margin:16px 0 9px}
+#calendar{flex:1;grid-auto-rows:minmax(40px,1fr)}
+.day{
+  border:1px solid transparent;position:relative;min-height:38px;min-width:0;border-radius:11px;
+  font-family:var(--font-num);font-size:14px;line-height:1;font-weight:600;color:var(--muted);
+  background:var(--off);padding:4px;box-shadow:none;
+}
+.day.scheduled{background:var(--pale);color:var(--green)}
+.day:hover{border-color:var(--green)}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font-weight:800}
+.day[aria-pressed=true]{background:var(--green);color:#fff;font-weight:750;box-shadow:0 6px 14px -6px rgba(14,122,86,.55)}
+:root[data-dark] .day[aria-pressed=true]{background:#0E7A56;color:#fff}
+.day.changed::after{content:"";position:absolute;right:12%;top:12%;width:6px;height:6px;background:var(--dot);border-radius:50%}
+.legend{gap:18px;justify-content:center;margin:15px 0 16px;flex-wrap:wrap;font-size:12px}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:4px;background:var(--pale);box-shadow:inset 0 0 0 1px var(--pale-soft)}
+.legend span:nth-child(2)::before{background:var(--off);box-shadow:inset 0 0 0 1px var(--border)}
+.legend span:last-child::before{background:var(--dot);width:8px;height:8px;border-radius:50%;box-shadow:none}
+.detail{padding:14px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);min-height:126px}
+#change-day{font-size:12.5px;padding:5px 12px;min-height:32px}
+.detail .row+.row{margin-top:8px}
+.detail strong{font-family:var(--font-num);font-weight:750;color:var(--green)}
+#shift-track{display:flex;height:7px;background:var(--border);margin:10px 0;gap:2px}
+#shift-track i{background:var(--green);border-radius:999px}
+#shift-track i.unpaid{background:var(--border-strong)}
+#detail-note{margin-top:6px;line-height:1.5;font-size:12.5px}
+#detail-time{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ---------- time converter strip ---------- */
+.converter{display:flex;align-items:center;gap:14px 28px;justify-content:space-between;flex-wrap:wrap;padding-block:18px}
+.calc-heading p{margin-top:4px}
+#calculator,.converter label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pair{gap:10px;flex:1}
+#calculator label{
+  background:var(--surface-2);border-radius:12px;border:1px solid var(--border-strong);flex-wrap:nowrap;
+  padding:0 13px;color:var(--green);font-size:13px;font-weight:650;gap:6px;transition:border-color .15s,box-shadow .15s,background .15s;
+}
+#calculator input{font-family:var(--font-num);background:none;border:0;min-height:42px;font-size:17px;font-weight:700;color:var(--ink);width:8ch;min-width:0;padding:0;appearance:textfield}
+#calculator label:focus-within{border-color:var(--green);background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 14%,transparent)}
+#calculator input:focus{outline:none}
+#calculator input::-webkit-inner-spin-button{appearance:none}
+.equals{font-size:18px;color:var(--muted)}
+#presets{gap:6px;flex-wrap:wrap}
+#presets button{font-size:12.5px;min-height:34px;padding:5px 12px;box-shadow:none}
+#presets .chosen{background:var(--pale);border-color:var(--green);color:var(--green)}
+#calc-note{flex-basis:100%}
+
+footer{margin:16px 2px 0;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;line-height:1.6}
+#notice{position:fixed;z-index:3;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;max-width:90vw;width:max-content;box-shadow:0 16px 36px -12px rgba(0,0,0,.45)}
+
+/* ---------- settings modal ---------- */
+body:has(dialog[open]){overflow:hidden}
+dialog{
+  width:min(540px,94vw);color:var(--ink);background:var(--surface);max-height:94dvh;
+  padding:24px;border:1px solid var(--border);border-radius:var(--r-xl);
+  box-shadow:var(--shadow-lg);overscroll-behavior:contain;
+}
+dialog::backdrop{background:rgba(10,16,13,.48);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.close{padding:7px;min-height:36px;min-width:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);box-shadow:none}
+.intro,.privacy{margin:8px 0 16px}
+dialog label,legend{display:block;font-size:13px;font-weight:650;color:var(--ink-2);margin:0 0 6px}
+fieldset{border:none;padding:0;min-width:0;margin:14px 0}
+legend{padding:0}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inputs.salary{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+dialog input:not([type=checkbox],[type=radio]),#salary-cover,dialog select{
+  background-color:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);
+  border-radius:var(--r-sm);padding:9px 12px;min-height:42px;width:100%;min-width:0;max-width:100%;font-size:15px;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+dialog input:not([type=checkbox],[type=radio]):focus,dialog select:focus{
+  outline:none;border-color:var(--green);background-color:var(--surface);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 14%,transparent);
+}
+#salary-cover{justify-content:flex-start;border-radius:var(--r-sm)}
+dialog select{padding-right:34px;border-radius:var(--r-sm)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days label,.group label{position:relative;display:grid;place-items:center;min-height:36px;margin:0;color:var(--muted);cursor:pointer;font-weight:600}
+.days label{font-size:13px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px}
+.group{display:flex;padding:3px;border-radius:999px;background:var(--bg-subtle);border:1px solid var(--border);margin:0}
+.group label{padding:5px 16px;border-radius:999px;min-height:32px}
+.mode-line{margin:12px 0}
+.days label:has(input:checked){color:#fff;border-color:var(--green);background:var(--green)}
+:root[data-dark] .days label:has(input:checked){background:#0E7A56;border-color:#0E7A56;color:#fff}
+.group label:has(input:checked){background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(17,23,20,.08),0 3px 10px -3px rgba(17,23,20,.12)}
+:root[data-dark] .group label:has(input:checked){background:var(--surface-3);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px var(--border-strong)}
+.days label:focus-within,.group label:focus-within{outline:2px solid var(--green);outline-offset:1px}
+.days input,.group input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.break-toggle{display:flex;align-items:center;gap:8px;margin:15px 0 10px}
+.break-toggle input{accent-color:var(--green);height:16px;width:16px;margin:0}
+.estimate{padding:11px 14px;border-radius:12px;margin-top:16px;background:var(--pale);border:1px solid var(--pale-soft);color:var(--green);font-weight:600}
+.actions{gap:10px 6px;flex-wrap:wrap;margin-top:12px}
+.actions .primary{margin-left:auto}
+.feedback{margin-top:7px;color:var(--green)}
+.feedback:empty{display:none}
+.feedback.error{color:var(--err)}
+
+/* ---------- responsive ---------- */
+@media (min-width:1060px) and (hover:hover) and (pointer:fine){
+  .layout-box{display:block}
+  .horizontal-layout .wrap{width:100%;max-width:1480px;padding-inline:clamp(22px,2.2vw,40px)}
+  .horizontal-layout main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .horizontal-layout .converter{grid-column:1/-1}
+}
+@media (max-width:1199px){:root{--pad:20px}}
+@media (max-width:800px){
+  :root{--pad:18px;--radius:18px;--gap:14px}.wrap{padding:16px 14px}
+  header{gap:12px}.header-tools{gap:7px}
+  .hero-top{min-height:178px}.amount{font-size:clamp(2.35rem,7.4vw,3.3rem)}
+  .metrics strong{font-size:17px}.next-event{font-size:13.5px}
+  .converter{align-items:stretch;flex-direction:column}#calculator{flex-direction:column;align-items:stretch}
+}
+@media(max-width:620px){
+  :root{--pad:16px}.wrap{padding:14px 12px}.brand{gap:10px}.brand>svg{width:38px;height:38px}
+  .header-tools{width:100%}.header-tools button,.header-tools a{padding-inline:10px;font-size:13px;gap:5px;min-height:38px;flex:1}
+  .header-tools .switch{padding-inline:8px}.hero{border-radius:20px}.hero-top{min-height:154px}.head{gap:6px;width:100%}.status,#example{font-size:11.5px;padding:3px 8px}
+  .desk{bottom:0;width:43%;right:0}.next-event{font-size:12.5px;gap:3px 6px}.next-event b{font-size:14px}
+  .amount{font-size:clamp(2rem,8.8vw,2.9rem);margin:14px 0 8px;max-width:59%}
+  .amount[data-size=mid]{font-size:clamp(1.4rem,6.35vw,2rem)}.amount[data-size=long]{font-size:clamp(1.18rem,5vw,1.65rem)}
+  .metrics{margin:12px var(--pad) 14px;gap:7px}.metrics div{padding:9px 10px}.metrics strong{font-size:clamp(14px,3.9vw,17px)}.metrics small{font-size:11.5px}
+  .quip-row{gap:4px;padding-block:9px;min-height:66px}.quip-row>.icon{display:none}#quip{font-size:13.5px}.quip-actions{gap:0}.quip-actions button{padding-inline:5px}
+  .month-card{grid-template-columns:minmax(0,1fr);gap:16px}.month-value{margin:10px 0 6px;font-size:30px}
+  .week{padding:14px 0 0;border:0;border-top:1px solid var(--border)}#week-chart{height:104px;padding-top:10px}.bar i{max-width:28px}
+  #weekdays{font-size:11.5px;margin-top:14px}#calendar,#weekdays{gap:4px}.day{font-size:13.5px;min-height:36px}#calendar{grid-auto-rows:minmax(36px,1fr)}.legend{gap:12px}
+  .pair{gap:5px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#calculator label{padding-inline:8px;gap:4px}#calculator input{width:100%}#calculator label span{flex:none}#presets button{flex:1;padding-inline:5px}
+  .days{gap:3px}.days label{font-size:12px}.inputs{gap:8px}.actions,.intro,.privacy{font-size:13px}.actions button{font-size:13px;padding-inline:10px}
+}
+@media(max-width:370px){:root{--pad:13px}.header-tools .icon{display:none}.header-tools button{padding-inline:6px}#shuffle span{position:absolute;clip-path:inset(100%)}.metrics div{padding:8px}.metrics strong{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h1m3 0h1m3 0h1"/></symbol>
+<symbol id="cash" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M4 6l12-4v3m5 5h-7v5h7m-4-2.5h.1"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 4-3 10-1v14q-6-2-10 1-4-3-10-1zm10 1v14"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-15-2L3 11m0-6v6h6m-5 3a8 8 0 0 0 15 2l2-3m0 6v-6h-6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 20v-5a9 9 0 1 1 4 4zM8 11h.3m3.7 0h.3m3.7 0h.3"/></symbol>
+</defs></svg>
 <div class="wrap">
 <header>
-  <div>
-    <a class="mode-switch" href="index.html" data-text="switchToTuition">切换到学费模式</a>
-    <h1 data-text="title">工资计时器</h1>
+  <div class="brand">
+    <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#174e40"/><g fill="none" stroke-linecap="round" stroke-width="2.9"><circle cx="23" cy="24" r="13.6" stroke="#dbf5c8"/><path d="M23 16v9l-5 3" stroke="#dbf5c8"/><circle cx="34" cy="33" r="8.6" fill="#ffca74" stroke="#174e40"/><path d="M34 30v6" stroke-width="2.4" stroke="#855226"/></g></svg>
+    <div><h1 data-text="title">工资计时器</h1><time id="date"></time></div>
   </div>
   <div class="header-tools">
-    <time class="date" id="date"></time>
-    <select id="office-layout" aria-label="电脑布局">
-      <option value="auto" data-text="layoutAuto" selected>自动布局</option>
-      <option value="vertical" data-text="layoutVertical">竖版</option>
-      <option value="horizontal" data-text="layoutHorizontal">横版</option>
-    </select>
+  <a class="switch" href="index.html"><svg class="icon"><use href="#book"/></svg><span data-text="switchToTuition"></span></a>
+  <div class="layout-box"><select id="office-layout" aria-label="电脑布局">
+    <option value="auto" data-text="layoutAuto" selected></option>
+    <option value="vertical" data-text="layoutVertical"></option>
+    <option value="horizontal" data-text="layoutHorizontal"></option>
+  </select></div>
+  <button type="button" id="hide-pay" aria-controls="today monthly second hour salary calculator detail-income month-total" aria-pressed="false">
+    <svg class="icon" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="strike" d="M3 3l18 18"/></svg>
+    <span id="hide-label"></span>
+  </button>
+  <button type="button" class="primary" id="open-settings"><svg class="icon" aria-hidden="true"><use href="#tune"/></svg><span data-text="openSettings"></span></button>
   </div>
 </header>
 <main>
 <div class="board">
 <section class="card hero" aria-labelledby="earned-heading">
-<div class="head"><h2 id="earned-heading" data-text="today">今天已赚</h2><span class="status" id="status"></span></div>
-<div class="amount" id="today">—</div>
-<div class="metrics"><div><small data-text="second">每秒收入</small><span class="val" id="second">—</span></div><div><small data-text="hour">每小时收入</small><span class="val" id="hour">—</span></div><div><small data-text="todayTime">今日已计薪</small><span class="val" id="time">—</span></div></div>
-<p class="hero-note" id="example" data-text="example">示例按月薪 10,000 元计算。保存你的底薪后即可替换。</p>
+<div class="hero-top">
+  <svg class="desk" viewBox="0 0 430 260" aria-hidden="true" fill="none" stroke="#142f2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+  <linearGradient id="cat" x2="0" y2="1"><stop stop-color="#ffca77"/><stop offset="1" stop-color="#f8a34c"/></linearGradient>
+  <linearGradient id="metal" x2=".65" y2="1"><stop stop-color="#e3efe3"/><stop offset="1" stop-color="#94bcb2"/></linearGradient>
+  <path id="star" d="M0-11Q1 0 10 0Q1 1 0 11Q-1 1-10 0Q-1-1 0-11Z"/>
+</defs>
+<g stroke="none"><ellipse cx="225" cy="221" rx="196" ry="23" fill="#082b24" opacity=".42"/>
+<path d="M19 209Q20 194 65 193H369Q390 193 415 213Q427 226 404 227H36Q10 227 19 209" fill="#72a895"/>
+<path d="M38 206H408M54 217H374" stroke="#a3c7a8" stroke-width="2" opacity=".36"/>
+<g fill="#e3fbc7"><use href="#star" x="68" y="69"/><use href="#star" transform="translate(382 83) scale(.65)"/><use href="#star" transform="translate(155 23) scale(.67)"/><circle cx="139" cy="76" r="2.6"/><circle cx="363" cy="43" r="2.4"/><circle cx="45" cy="96" r="2.5"/></g></g>
+<!-- A small desk plant -->
+<g stroke-width="3.4"><path d="M84 167Q64 140 29 133Q45 170 84 167Z" fill="#93d191"/>
+<path d="M83 165Q48 114 96 86Q112 116 83 165Z" fill="#c1e993"/>
+<path d="M86 161Q91 116 132 117Q124 155 86 161Z" fill="#78bd89"/>
+<path d="M84 176 82 130M83 165 54 148M85 162 110 137"/>
+<path d="M55 165H111L104 204Q84 213 61 204Z" fill="#f8c572"/><rect x="50" y="161" width="65" height="11" rx="5" fill="#ffde99"/></g>
+<!-- Tail, body and bib -->
+<path d="M295 184Q367 189 356 137Q352 117 340 120Q326 122 333 140Q343 170 304 151Z" fill="#f3a44a"/>
+<path d="M338 153L353 151M328 163 334 178" stroke="#d47b35" stroke-width="7"/>
+<path d="M190 132Q164 155 177 201L301 207Q346 202 324 167Q299 134 280 121Z" fill="url(#cat)"/>
+<path d="M208 133Q255 113 272 151Q290 188 269 206H183Z" stroke="none" fill="#fff1c8"/>
+<path d="M305 160L319 168M302 176 318 184" stroke="#d47b35" stroke-width="7"/>
+<!-- Ginger tabby -->
+<g class="head-cat">
+<path d="M164 85Q160 52 171 24Q179 14 213 43Q239 36 262 43Q292 15 300 24Q311 44 308 84Q335 152 242 155Q142 159 164 85Z" fill="url(#cat)"/>
+<path d="M176 62 178 36 198 51ZM279 51 295 36 298 63Z" fill="#eb8658" stroke="none"/>
+<path d="M213 45Q222 84 223 43M230 42Q240 92 243 42M251 43Q250 78 262 45M164 89Q193 97 163 98M163 106Q184 106 164 115M309 88Q278 95 311 98M311 106Q287 108 310 116" fill="#db8138" stroke="none"/>
+<path d="M182 136Q183 109 213 110Q231 96 252 110Q277 108 286 142Q264 155 232 153Q199 153 182 136" fill="#fff1cb" stroke="none"/>
+<g stroke="none" fill="#f48a62"><ellipse cx="192" cy="108" rx="10" ry="5"/><ellipse cx="274" cy="108" rx="10" ry="5"/></g>
+<g class="eyes"><g fill="#162d29"><ellipse cx="205" cy="91" rx="5" ry="7"/><ellipse cx="260" cy="91" rx="5" ry="7"/></g><path d="M204 88h.5M259 88h.5" stroke="white" stroke-width="3"/></g>
+<path class="doze" d="M195 91q9 12 19 0M250 91q9 12 19 0"/>
+<path d="M228 106h9l-4 4Z" fill="#17382c" stroke-width="3"/><path d="M233 110Q231 120 222 115M233 110Q235 120 244 115" stroke-width="3"/>
+<path d="M178 105 147 100M179 114 149 118M287 104 320 98M288 114 319 119" stroke-width="2.6"/>
+</g>
+<g class="doze" stroke="#e2fbc1" stroke-width="3.4"><path d="M116 63h11l-11 12h12M92 34h15L93 51h16"/></g>
+<!-- Laptop -->
+<path d="M158 201 298 201Q306 201 299 209L287 216H155Z" fill="#aacdc0"/>
+<path d="M129 207 104 135Q101 126 111 126H232Q239 126 241 135L265 207Z" fill="url(#metal)"/>
+<path d="M112 132H233" stroke="white" stroke-width="2.6" opacity=".7"/>
+<g transform="translate(183 167) skewX(17)" fill="#34715b" stroke="none"><ellipse cy="6" rx="11" ry="8"/><circle cx="-13" cy="-3" r="3.7"/><circle cx="13" cy="-3" r="3.7"/><circle cx="-5" cy="-10" r="4"/><circle cx="5" cy="-10" r="4"/></g>
+<rect x="124" y="204" width="146" height="12" rx="5" fill="#d8f0db" stroke-width="3.4"/>
+<path d="M277 202C275 180 315 177 317 201Q317 211 291 209Q277 209 277 202Z" fill="#ffedc4"/><path d="M288 201v6M298 201v6" stroke-width="2.6"/>
+<path d="M365 178Q388 174 385 188Q383 198 368 198" fill="#fff3ce"/>
+<path d="M326 169h48l-4 37q-20 9-40 0Z" fill="#ffe9bc"/>
+<ellipse cx="350" cy="169" rx="24" ry="5.5" fill="#714333" stroke-width="3.4"/>
+<path d="M349 198Q332 187 342 184Q347 182 349 187Q357 178 359 187Q360 191 349 198" fill="#f08847" stroke="none"/>
+<path class="steam" d="M365 153q8-8 0-18t2-18M378 151q6-7 1-12" stroke="#d3edd2" opacity=".76" stroke-width="3"/>
+</svg>
+  <div class="head"><h2 id="earned-heading" data-text="today"></h2><span class="status" id="status"></span><button type="button" id="example"></button></div>
+  <div class="amount" id="today">—</div>
+  <div class="next-event"><span id="until-label"></span><b id="until-time"></b></div>
+</div>
+<div class="metrics"><div><small data-text="second"></small><strong id="second"></strong></div><div><small data-text="hour"></small><strong id="hour"></strong></div><div><small data-text="todayTime"></small><strong id="time"></strong></div></div>
+<div class="quip-row">
+  <svg class="icon" aria-hidden="true"><use href="#chat"/></svg>
+  <p id="quip"></p>
+  <div class="quip-actions">
+    <button type="button" id="shuffle"><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg><span data-text="another"></span></button>
+    <button type="button" id="pause-quips" aria-pressed="false"><svg class="icon" aria-hidden="true"><path class="playing" d="M8 6v12m8-12v12" stroke-width="3"/><path class="paused" d="m7 5 11 7-11 7Z" fill="currentColor"/></svg></button>
+  </div>
+</div>
 </section>
 <section class="card month-card" aria-labelledby="month-heading">
-<div class="month-summary"><h2 id="month-heading" data-text="month">本月累计收入</h2><span class="month-pct" id="pct"></span></div>
-<div class="month-value" id="monthly">—</div>
-<div class="track" aria-hidden="true"><i id="progress"></i></div>
-<div class="timeline"><span id="elapsed"></span><span id="scheduled"></span></div>
-<p class="formula" data-text="formula">每秒收入 = 本月底薪 ÷ 本月排班的计薪秒数。按设备本地时间估算。</p>
+  <div class="month-figures">
+    <h2 id="month-heading"><svg class="icon" aria-hidden="true"><use href="#cash"/></svg><span data-text="month"></span></h2>
+    <div class="month-value" id="monthly"></div>
+    <div class="row"><span id="month-total"></span><strong id="pct"></strong></div>
+    <div class="track" aria-hidden="true"><i id="progress"></i></div>
+    <div class="row"><span id="elapsed"></span><span id="scheduled"></span></div>
+  </div>
+  <div class="week"><div class="row"><h3 id="week-title" data-text="week"></h3><span id="week-total"></span></div><div id="week-chart"></div></div>
 </section>
 </div>
-<section class="card" aria-labelledby="settings"><h2 id="settings" data-text="settings">底薪与排班</h2><p class="intro" data-text="intro">设置本月的工作时间，休息时段可单独扣除。</p>
+<section class="card schedule" aria-labelledby="calendar-title">
+  <div class="row"><h2 id="calendar-title"><svg class="icon" aria-hidden="true"><use href="#cal"/></svg><span id="cal-month"></span></h2><button type="button" class="text-btn" id="to-today" data-text="toToday"></button></div>
+  <p id="plan-size"></p>
+  <div id="weekdays"></div><div id="calendar"></div>
+  <div class="legend"><span data-text="workday"></span><span data-text="dayOff"></span><span data-text="adjusted"></span></div>
+  <div class="detail">
+    <div class="row"><h3 id="detail-date"></h3><button type="button" id="change-day"></button></div>
+    <div class="row"><span id="detail-time"></span><strong id="detail-income"></strong></div>
+    <div id="shift-track" aria-hidden="true"></div>
+    <div id="detail-note"></div>
+    <p role="status" class="feedback" id="day-feedback"></p>
+  </div>
+</section>
+<section class="card converter" aria-labelledby="calc-title">
+  <div class="calc-heading"><h2 id="calc-title"><svg class="icon" aria-hidden="true"><use href="#coin"/></svg><span data-text="calc"></span></h2><p data-text="calcInfo"></p></div>
+  <div id="calculator">
+    <div class="pair">
+      <label><input type="number" id="minutes" inputmode="decimal" min="0" step="any" value="15"><span data-text="mins"></span></label>
+      <span class="equals">≈</span>
+      <label><span id="calc-code"></span><input type="number" id="cost" min="0" step="any" inputmode="decimal"></label>
+    </div>
+    <div id="presets"><button type="button" data-min="5" data-text="coffee"></button><button type="button" data-min="15" data-text="meeting"></button><button type="button" data-min="60" data-text="oneHour"></button></div>
+    <p role="status" class="feedback" id="calc-note"></p>
+  </div>
+  <button type="button" id="unmask" data-text="showPay" hidden></button>
+</section>
+</main>
+<footer><span id="math-note"></span><span data-text="privacy"></span></footer>
+<div id="notice" role="status" hidden></div>
+</div>
+<dialog id="pay-dialog" aria-labelledby="settings">
+<div class="row"><h2 id="settings" data-text="settings"></h2><button type="button" class="close" id="close-pay"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+<p class="intro" data-text="intro"></p>
 <form id="pay-form" autocomplete="off">
-<div class="inputs salary"><div class="field"><label for="salary" data-text="salary">本月底薪</label><input id="salary" type="number" min="0" step="any" inputmode="decimal" required></div>
+<div class="row mode-line">
+ <fieldset class="group" id="basis"><label><input type="radio" name="basis" value="monthly" id="by-month" checked><span data-text="baseMode"></span></label><label><input type="radio" name="basis" id="by-hour" value="hourly"><span data-text="hourMode"></span></label></fieldset>
+ <button type="button" id="copy-last" class="text-btn" data-text="copyLast" hidden></button>
+</div>
+<div class="inputs salary"><div class="field"><label for="salary" id="salary-label" data-text="salary">本月底薪</label><input id="salary" type="number" min="0" step="any" inputmode="decimal" required><button type="button" id="salary-cover" hidden>••••••</button></div>
 <div class="field"><label for="currency" data-text="currency">币种</label><select id="currency"></select></div></div>
 <fieldset><legend data-text="workdays">每周工作日</legend><div class="days" id="days"></div></fieldset>
 <div class="inputs"><div><label for="start" data-text="start">上班</label><input id="start" type="time" required value="09:00"></div><div><label for="end" data-text="end">下班</label><input id="end" type="time" required value="18:00"></div></div>
@@ -91,35 +493,97 @@ input:not([type=checkbox]),select{width:100%;border:1px solid var(--border);bord
 <label class="break-toggle"><input id="has-break" type="checkbox" checked><span data-text="unpaid">扣除不计薪休息</span></label>
 <div class="inputs" id="break-fields"><div><label for="break-start" data-text="breakStart">休息开始</label><input id="break-start" type="time" value="12:00"></div><div><label for="break-end" data-text="breakEnd">休息结束</label><input id="break-end" type="time" value="13:00"></div></div>
 </div>
+<p class="estimate" id="estimate"></p>
 <div class="form-footer">
-<div class="actions"><button type="submit" data-text="save">保存并计时</button><button type="button" class="clear" id="clear" data-text="clear" hidden>清除本月数据</button></div>
+<p class="privacy" data-text="privacy"></p>
 <p class="feedback" id="feedback" role="status"></p>
-<p class="privacy" data-text="privacy">工资和排班只保存在此浏览器，不上传至云端。</p>
+<div class="actions"><button type="button" class="clear" id="clear" data-text="clear" hidden></button><button type="button" class="clear" id="reload-pay" data-text="reload" hidden></button><button type="submit" class="primary" id="save-pay" data-text="save"></button></div>
 </div>
-</form></section>
-</main></div>
+</form></dialog>
 <script>
 'use strict';
 const words={
+openSettings:['工资设置','薪資設定','Pay settings','給与設定','급여 설정'],
+  another:['换一句','換一句','Shuffle','別の一言','다른 문구'],
+  pauseQuips:['暂停文案轮播','暫停文案輪播','Pause messages','メッセージを停止','문구 일시 정지'],
+  resumeQuips:['继续文案轮播','繼續文案輪播','Resume messages','メッセージを再開','문구 다시 재생'],
+  before:['待上班','待上班','Before work','出勤前','출근 전'],
+  after:['已下班','已下班','Shift over','退勤済み','퇴근 완료'],
+  dayOff:['休息日','休息日','Day off','休日','휴무'],
+  workday:['工作日','工作日','Workday','勤務日','근무일'],
+  adjusted:['已调班','已調班','Adjusted','変更あり','변경됨'],
+  totalPay:['预计 {n}','預計 {n}','Est. {n}','見込み {n}','예상 {n}'],
+  weekPartial:['本周（仅本月）','本週（僅本月）','This week (this month only)','今週（当月分）','이번 주 (이번 달만)'],
+  week:['本周已计薪','本週已計薪','Paid this week','今週の実働','이번 주 유급 시간'],
+  hours:['{n} 小时','{n} 小時','{n} h','{n} 時間','{n}시간'],
+  calTitle:['{n}排班','{n}排班','{n} shifts','{n}のシフト','{n} 근무표'],
+  toToday:['回到今天','回到今天','Today','今日に戻る','오늘로'],
+  size:['{d} 个工作日 · 计薪 {h} 小时','{d} 個工作日 · 計薪 {h} 小時','{d} workdays · {h} paid hours','勤務 {d} 日 · 実働 {h} 時間','근무 {d}일 · 유급 {h}시간'],
+  nextDay:['下一班','下一班','Next shift','次の勤務','다음 근무'],
+  overnight:['次日','次日','next day','翌日','다음 날'],
+  add:['设为工作日','設為工作日','Add shift','勤務日にする','근무일로'],
+  skip:['设为休息日','設為休息日','Take day off','休日にする','휴무로'],
+  resetDay:['恢复原排班','還原排班','Reset day','元に戻す','기본 근무로'],
+  restDay:['这天没有安排上班。','這天沒有安排上班。','No shift starts on this day.','この日に始まる勤務はありません。','이날 시작하는 근무가 없어요.'],
+  noteDay:['按上班日期调班，跨夜工时按实际日期拆分。','依上班日期調班，跨夜工時依實際日期拆分。','Change the shift starting that day. Overnight hours split at midnight.','勤務開始日を変更。夜勤の時間は日付ごとに集計します。','근무 시작일 기준으로 변경하며 자정에 시간을 나눠요.'],
+  sampleEdit:['正在试排。填写工资并保存后，调班会一起保留。','正在試排。填寫薪資並儲存後，調班會一起保留。','Trial schedule. Set and save your pay to keep these changes.','仮シフトです。給与を入力して保存すると反映されます。','임시 근무표예요. 급여를 입력하고 저장해 주세요.'],
+  noHours:['本月至少需要一段计薪时间。','本月至少需要一段計薪時間。','Keep some paid time this month.','今月の勤務時間を設定してください。','이번 달 유급 시간을 지정하세요.'],
+  sample:['示例','範例','Demo','見本','예시'],
+  calc:['时间换算器','時間換算器','Time calculator','時間換算','시간 계산기'],
+  calcInfo:['输入分钟看收入，输入价格看要工作多久。','輸入分鐘看收入，輸入價格看要工作多久。','Enter minutes for earnings or a price for work time.','分数から収入、金額から必要な時間を計算。','분을 넣어 수입을, 금액을 넣어 필요한 시간을 보세요.'],
+  mins:['分钟','分鐘','min','分','분'],
+  coffee:['泡咖啡 5 分钟','泡咖啡 5 分鐘','Coffee · 5 min','コーヒー 5 分','커피 5분'],
+  meeting:['短会 15 分钟','短會 15 分鐘','Meeting · 15 min','会議 15 分','회의 15분'],
+  oneHour:['1 小时','1 小時','1 hour','1 時間','1시간'],
+  invalid:['请填入非负数。','請填入非負數。','Enter zero or a positive number.','0 以上を入力してください。','0 이상을 입력하세요.'],
+  noRate:['当前时薪为零，无法按金额换算。','目前時薪為零，無法依金額換算。','Set a positive rate to convert a price into time.','時給が 0 のため換算できません。','시급이 0이라 계산할 수 없어요.'],
+  baseMode:['按月薪','按月薪','Monthly','月給','월급'],
+  hourMode:['按时薪','按時薪','Hourly','時給','시급'],
+  hourly:['每小时工资','每小時薪資','Hourly pay','時給','시급'],
+  copyLast:['沿用上月设置','沿用上月設定','Copy last month','先月の設定を使う','지난달 설정 사용'],
+  useLast:['用上月工资和每周排班替换当前输入？保留本月单日调班。','套用上月薪資和每週排班？保留本月單日調班。','Use last month’s pay and weekly schedule? This month’s date changes stay.','先月の給与と週間シフトを使いますか？今月の個別変更は残ります。','지난달 급여와 주간 근무표를 적용할까요? 이번 달 개별 변경은 유지됩니다.'],
+  discard:['放弃还没保存的修改？','放棄尚未儲存的修改？','Discard unsaved changes?','変更を破棄しますか？','저장하지 않은 변경을 취소할까요?'],
+  close:['关闭','關閉','Close','閉じる','닫기'],
+  monthFormula:['月薪按本月计薪工时平摊，调班会改变时薪。按本地时间估算。','月薪依本月計薪工時分攤，調班會改變時薪。以當地時間估算。','Monthly pay is split over paid hours. Changing shifts adjusts the rate. Local time.','月給を今月の実働時間で按分します。シフト変更で時給も変わります。現地時間での概算です。','월급을 유급 시간으로 나눠요. 근무 변경에 따라 시급이 달라져요. 기기 시간 기준입니다.'],
+  hourlyFormula:['时薪乘以已计薪时长，按本地时间估算。','時薪乘以已計薪時長，以當地時間估算。','Hourly pay × paid time, estimated in local time.','時給と実働時間の積。現地時間での概算です。','시급에 유급 시간을 곱해요. 기기 시간 기준입니다.'],
+  updated:['已更新当天排班','已更新當天排班','Shift updated','シフトを変更しました','근무를 변경했어요'],
+  ratePerHour:['时薪 {n}','時薪 {n}','{n}/hr','時給 {n}','시급 {n}'],
+  sampleNote:['示例月薪 {n}','範例月薪 {n}','Sample pay {n}','月給例 {n}','예시 월급 {n}'],
+  noMore:['本月已无后续班次。','本月已無後續班次。','No later shifts this month.','今月のシフトはこれで終了です。','이번 달 남은 근무가 없어요.'],
+  finishMonth:['本月收工','本月收工','Month complete','今月は終了','이번 달 완료'],
+  correction:['上月最后一班与本月首班重叠，请核对上下班时间。','上月最後一班與本月首班重疊，請檢查上下班時間。','Your first shift overlaps last month’s last shift. Check shift times.','先月の最終勤務と今月の初回勤務が重複しています。','지난달 마지막 근무와 이번 달 첫 근무가 겹칩니다.'],
+  hidePay:['隐藏金额','隱藏金額','Hide amounts','金額を隠す','금액 숨기기'],
+  showPay:['显示金额','顯示金額','Show amounts','金額を表示','금액 표시'],
+  needPay:['请先显示金额并填写工资。','請先顯示金額並填寫底薪。','Show amounts and enter your base pay first.','金額を表示して基本給を入力してください。','금액을 표시한 뒤 기본급을 입력하세요.'],
+  nextShift:['距离上班','距離上班','Next shift in','始業まで','출근까지'],
+  nextBreak:['距离休息','距離休息','Break starts in','休憩まで','휴식까지'],
+  leftBreak:['休息剩余','休息剩餘','Break time left','休憩終了まで','남은 휴식 시간'],
+  nextEnd:['距离下班','距離下班','Shift ends in','終業まで','퇴근까지'],
+  monthEnd:['距离本月结束','距離本月結束','Month ends in','月末まで','이달 종료까지'],
+  done:['本月排班已结束','本月排班已結束','No more shifts this month','今月の勤務は終了しました','이번 달 근무가 끝났어요'],
+  dayUnit:['天','天','d','日','일'],
+  unsaved:['有未保存的修改。','有未儲存的修改。','Unsaved changes.','未保存の変更があります。','저장하지 않은 변경사항이 있어요.'],
+  changed:['另一页更新了数据。已保留你正在填写的内容。','另一頁更新了資料。已保留你正在填寫的內容。','Another tab updated this month. Your edits are still in the form.','別のタブで更新されました。編集中の内容は残っています。','다른 탭에서 변경했어요. 작성 중인 내용은 그대로 유지됩니다.'],
+  rollover:['已进入新月份。表单保留了上月未保存的修改，请核对后再保存。','已進入新月份。表單保留了上月未儲存的修改，請核對後再儲存。','A new month has started. Review last month’s unsaved edits before saving.','月が変わりました。先月の未保存の内容を確認してから保存してください。','새 달이 시작됐어요. 지난달에 작성하던 내용을 확인한 뒤 저장하세요.'],
+  reload:['放弃修改并重新载入','放棄修改並重新載入','Discard edits and reload','変更を破棄して再読込','수정 취소 후 다시 불러오기'],
+  replace:['用表单里的工资和排班覆盖本月数据？','用表單裡的薪資和排班覆蓋本月資料？','Replace this month’s pay and schedule with the values in the form?','この内容で今月の給与とシフトを上書きしますか？','입력한 정보로 이번 달 급여와 일정을 덮어쓸까요?'],
   layoutLabel:['电脑布局','電腦版面','Desktop layout','デスクトップのレイアウト','데스크톱 레이아웃'],
   layoutAuto:['自动布局','自動版面','Auto layout','自動レイアウト','자동 레이아웃'],
   layoutVertical:['竖版','直式','Vertical','縦型','세로형'],
   layoutHorizontal:['横版','橫式','Horizontal','横型','가로형'],
-  switchToTuition:['切换到学费模式','切換到學費模式','Switch to tuition mode','学費モードに切り替え','학비 모드로 전환'],
+  switchToTuition:['学费模式','學費模式','Tuition','学費モード','학비 모드'],
   office:['办公模式','辦公模式','Work','仕事モード','업무 모드'],
   title:['工资计时器','薪資計時器','Salary meter','給与メーター','급여 타이머'],
   today:['今天已赚','今天已賺','Earned today','今日の収入','오늘 번 금액'],
   second:['每秒收入','每秒收入','Per second','1秒あたり','초당 수입'],
   hour:['每小时收入','每小時收入','Per hour','1時間あたり','시간당 수입'],
   todayTime:['今日已计薪','今日已計薪','Paid time today','今日の有給時間','오늘 유급 시간'],
-  example:['示例按月薪 10,000 元计算。保存你的底薪后即可替换。','範例按月薪人民幣 10,000 元計算。儲存你的底薪即可替換。','Example based on CNY 10,000 per month. Save your base pay to use your own figures.','月給10,000人民元のサンプルです。基本給を保存すると切り替わります。','월 기본급 10,000위안 예시입니다. 기본급을 저장하면 내 금액으로 바뀝니다.'],
   month:['本月累计收入','本月累計收入','Earned this month','今月の累計収入','이번 달 누적 수입'],
   used:['已计薪 {n} 小时','已計薪 {n} 小時','{n} paid hours elapsed','計上済み {n} 時間','누적 유급 시간 {n}시간'],
   planned:['本月共 {n} 小时','本月共 {n} 小時','{n} hours scheduled','今月の予定 {n} 時間','이번 달 총 {n}시간'],
-  formula:['每秒收入 = 本月底薪 ÷ 本月排班的计薪秒数。按设备本地时间估算。','每秒收入 = 本月底薪 ÷ 本月排班的計薪秒數。依裝置當地時間估算。','Earnings per second = monthly base pay ÷ scheduled paid seconds this month. Uses your device’s local time.','秒給＝今月の基本給÷今月の有給勤務秒数。端末の現地時刻で計算します。','초당 수입 = 이번 달 기본급 ÷ 이번 달 유급 근무 초. 기기 현지 시각 기준입니다.'],
-  settings:['底薪与排班','底薪與排班','Pay & schedule','基本給とシフト','기본급과 근무 일정'],
+  settings:['工资与排班','底薪與排班','Pay & schedule','基本給とシフト','기본급과 근무 일정'],
   intro:['设置本月的工作时间，休息时段可单独扣除。','設定本月的工作時間，休息時段可單獨扣除。','Set a weekly schedule for this month and optionally deduct an unpaid break.','今月の勤務時間を設定し、必要に応じて休憩を除外できます。','이번 달 근무 시간을 설정하고 무급 휴식 시간을 제외할 수 있습니다.'],
-  salary:['本月底薪','本月底薪','Monthly base pay','今月の基本給','이번 달 기본급'],
+  salary:['本月工资','本月工资','Monthly base pay','今月の基本給','이번 달 기본급'],
   currency:['币种','幣別','Currency','通貨','통화'],
   workdays:['每周工作日','每週工作日','Workdays each week','毎週の勤務日','주간 근무일'],
   start:['上班','上班','Shift starts','始業','출근'],end:['下班','下班','Shift ends','終業','퇴근'],
@@ -129,7 +593,7 @@ const words={
   clear:['清除本月数据','清除本月資料','Clear this month','今月のデータを消去','이번 달 데이터 삭제'],
   privacy:['工资和排班只保存在此浏览器，不上传至云端。','薪資和排班只儲存在此瀏覽器，不上傳至雲端。','Your pay and schedule stay in this browser, on this device.','給与とシフトはこの端末のブラウザにのみ保存されます。','급여와 근무 일정은 이 기기의 브라우저에만 저장됩니다.'],
   working:['上班中','上班中','On the clock','勤務中','근무 중'],onBreak:['休息中','休息中','On break','休憩中','휴식 중'],off:['非工作时间','非工作時間','Off the clock','勤務時間外','근무 시간 외'],
-  payError:['请输入有效的非负底薪。','請輸入有效的非負底薪。','Enter a valid non-negative base pay.','0以上の有効な基本給を入力してください。','0 이상의 유효한 기본급을 입력하세요.'],
+  payError:['请输入有效的非负工资。','請輸入有效的非負底薪。','Enter a valid non-negative pay.','0以上の有効な給与を入力してください。','0 이상의 유효한 기본급을 입력하세요.'],
   daysError:['请至少选择一个工作日。','請至少選擇一個工作日。','Select at least one workday.','勤務日を1日以上選んでください。','근무일을 하나 이상 선택하세요.'],
   shiftError:['请设置不同的上下班时间。','請設定不同的上下班時間。','Choose different start and end times.','異なる始業・終業時刻を指定してください。','출퇴근 시간을 다르게 설정하세요.'],
   breakError:['休息须在班次内，且至少留出一分钟计薪时间。','休息須在班次內，且至少留出一分鐘計薪時間。','Keep the break inside the shift and leave at least one paid minute.','休憩はシフト内に設定し、有給時間を1分以上残してください。','휴식은 근무 시간 안에 두고 유급 시간을 1분 이상 남겨 주세요.'],
@@ -155,7 +619,7 @@ document.documentElement.lang=lang;
 document.title=text('title')+' · '+text('office');
 document.querySelectorAll('[data-text]').forEach(n=>n.textContent=text(n.dataset.text));
 const layout=el('office-layout');
-const wideScreen=matchMedia('(min-width:1200px)');
+const wideScreen=matchMedia('(min-width:1060px)');
 const layoutKey='office-meter-layout';
 const savedLayout=read(layoutKey);
 layout.setAttribute('aria-label',text('layoutLabel'));
@@ -182,7 +646,7 @@ const dayInputs=[...el('days').querySelectorAll('input')];
 function minute(s){return typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?Number(s.slice(0,2))*60+Number(s.slice(3)):NaN}
 function relative(v,from){return (v-from+1440)%1440}
 function issue(c){
-  if(!c||typeof c.salary!=='number'||!Number.isFinite(c.salary)||c.salary<0||!currencies.includes(c.currency))return 'payError';
+  if(!c||(c.basis!=null&&!['monthly','hourly'].includes(c.basis))||typeof c.salary!=='number'||!Number.isFinite(c.salary)||c.salary<0||!currencies.includes(c.currency))return 'payError';
   if(!Array.isArray(c.days)||!c.days.length||c.days.some(d=>!weekdays.includes(d)))return 'daysError';
   const start=minute(c.start),length=relative(minute(c.end),start);
   if(!length)return 'shiftError';
@@ -193,26 +657,134 @@ function issue(c){
   }
   return '';
 }
+const quips={
+  working:[
+    ['把「啊？」改成「收到」，也是工作。','把「蛤？」改成「收到」，也是工作。','Turning “Huh?” into “Got it” counts as work.','「えっ」を「承知しました」に直すのも仕事。','‘네?’를 ‘확인했습니다’로 바꾸는 것도 일이죠.'],
+    ['一场 15 分钟的「我简单说两句」，值 {m15}。','一場 15 分鐘的「我簡單說兩句」，值 {m15}。','“One quick thing” took 15 minutes. That’s {m15}.','「一言だけ」が15分。金額にすると{m15}。','‘딱 한마디만’이 15분. 금액으로 치면 {m15}.'],
+    ['文件名里的「最终版」，又出续集了。','檔名裡的「最終版」，又出續集了。','The file called “Final” just got a sequel.','「最終版」というファイルに、また続編が。','‘최종본’이라는 파일에 또 후속작이 나왔어요.'],
+    ['光标闪了半天，看来它也在等灵感。','游標閃了老半天，看來它也在等靈感。','The cursor’s blinking. It needs an idea, too.','カーソルも点滅しながらひらめき待ち。','커서도 깜빡거리며 아이디어를 기다리나 봐요.'],
+    ['进度条原地不动 1 分钟，你这边倒是走了 {m1}。','進度條卡住 1 分鐘，你這邊倒是走了 {m1}。','One minute of a frozen progress bar is worth {m1}.','進捗バーが止まった1分間も、こちらは約{m1}。','진행 막대가 멈춘 1분 동안 여긴 {m1}만큼 전진.'],
+    ['这张表再往右拉，就到隔壁工位了。','這張表再往右拉，就到隔壁座位了。','One more column and this sheet needs its own desk.','この表、もう一列増やしたら隣の席に届きそう。','이 표에 열 하나만 더 넣으면 옆자리까지 가겠어요.'],
+    ['橘猫负责踩键盘，你负责按撤销。','橘貓負責踩鍵盤，你負責按復原。','The cat types. You handle Undo.','キーボードを踏むのは猫。元に戻すのはあなた。','고양이는 키보드를 밟고, 나는 실행 취소를 누르고.'],
+    ['想了 5 分钟才写下「你好」，值 {m5}。','想了 5 分鐘才寫下「你好」，值 {m5}。','Five minutes to settle on “Hi.” That’s {m5}.','書き出しに5分、{m5}。結局「お世話になっております」。','첫 문장을 고민한 5분은 {m5}. 결국 ‘안녕하세요’.'],
+    ['「稍等」是个时间单位，长度因人而异。','「稍等」是個時間單位，長度因人而異。','“A sec” is a unit of time that varies by coworker.','「ちょっと」は人によって長さが違う時間の単位。','‘잠깐’은 사람마다 길이가 다른 시간 단위예요.'],
+    ['那封写着「见附件」的邮件，附件带了吗？','那封寫著「詳見附件」的信，附件有跟上嗎？','Did the attachment make it into “See attached”?','「添付をご覧ください」。添付、一緒に行けたかな。','‘첨부 파일을 확인해 주세요.’ 파일도 같이 보냈죠?'],
+    ['花 10 分钟把标题改回第一版，来回约 {m10}。','花 10 分鐘把標題改回第一版，來回約 {m10}。','Ten minutes back to the original title. About {m10}.','10分かけて最初のタイトルに戻る。往復で約{m10}。','10분 만에 처음 제목으로 돌아왔어요. 왕복 약 {m10}.'],
+    ['刚关掉一个标签页，终于看清隔壁的标题了。','剛關掉一個分頁，終於看清隔壁的標題了。','Closed a tab. Now I can read the title on the next one.','タブを一つ閉じたら、隣のタイトルが読めるように。','탭 하나를 닫으니 옆 탭 제목이 드디어 보여요.'],
+    ['待办清单写好了，先划掉「写待办清单」。','待辦清單寫好了，先劃掉「寫待辦清單」。','List done. First thing to cross off? “Make a list.”','やることリスト完成。まずは「リストを作る」にチェック。','할 일 목록 완성. ‘목록 만들기’부터 지워 볼까요.'],
+    ['半小时的会，两行纪要，折合 {m30}。','半小時的會，兩行紀錄，折合 {m30}。','Half an hour, two lines of meeting notes. About {m30}.','30分の会議が議事録2行に。合わせて約{m30}。','30분 회의를 두 줄로 요약했어요. 합쳐서 약 {m30}.'],
+    ['想找的那份文件，往往就在「下载」里。','想找的那份檔案，往往就在「下載項目」裡。','Missing file? The Downloads folder has a reputation.','探してるファイル、だいたい「ダウンロード」にいます。','찾던 파일은 십중팔구 다운로드 폴더에 있어요.']
+  ],
+  onBreak:[
+    ['计时器暂停了。现在轮到眼睛看远一点。','計時器暫停了。現在輪到眼睛看遠一點。','The meter’s paused. Give your eyes a longer view.','計測はお休み。目にはちょっと遠くの景色を。','계산은 잠시 멈췄어요. 눈은 먼 곳을 볼 차례예요.'],
+    ['休息时间，唯一要刷新的东西是水杯。','休息時間，先幫空空的水杯加個滿。','On break. The only thing to refresh is your drink.','休憩中。おかわりするのは飲み物だけで。','쉬는 시간엔 새로고침 대신 물 한 잔 더.'],
+    ['刚才坐得有点久，去看看窗外更新了什么。','剛才坐得有點久，去看看窗外更新了什麼。','Time to check what’s new outside the window.','窓の外の新着情報、見に行ってみよう。','창밖에 새 소식이 있나 보고 올까요?'],
+    ['趁电脑还醒着，你可以先眯一会儿。','趁電腦還醒著，你可以先瞇一會兒。','Let the computer stay awake for both of you.','パソコンに起きてもらって、こっちは少しうとうと。','컴퓨터가 깨어 있는 동안 잠깐 눈 좀 붙여요.'],
+    ['橘猫示范了一个伸懒腰，跟得上吗？','橘貓示範了怎麼伸懶腰，跟得上嗎？','The cat’s leading a stretch. Can you keep up?','猫先生のお手本どおり、ぐーっと伸びてみる？','고양이 선생님의 기지개 시범, 따라 해 볼까요?'],
+    ['本次休息没有议程，也不用做会议记录。','這次休息沒有議程，也不用做會議紀錄。','This break has no agenda. No minutes needed.','休憩の議題はありません。議事録も不要です。','이번 휴식엔 안건도, 회의록도 없어요.'],
+    ['给椅子也放个假，起来走两步吧。','也讓椅子放個假，起來走兩步吧。','Give the chair a break, too. Take a little walk.','椅子も休憩したそう。少し歩いてこよう。','의자도 잠깐 쉬게, 한 바퀴 걸어 볼까요?'],
+    ['工作群先静音，听听零食袋的声音。','工作群組先靜音，聽聽零食袋的聲音。','Mute the work chat. Unmute the snack bag.','仕事の通知はオフ。お菓子の袋はちょっとにぎやか。','업무 채팅은 무음으로, 과자 봉지는 바스락 모드로.']
+  ],
+  off:[
+    ['今天的第一个窗口，可以是窗户。','今天開的第一個視窗，可以是窗戶。','The first window you open today can have a view.','今日最初に開くのは、部屋の窓でもいい。','오늘 처음 여는 창은 방 창문이어도 좋아요.'],
+    ['今天唯一的排班，翻个身接着睡。','今天唯一的排班，翻個身繼續睡。','Today’s only shift is to the other side of the bed.','今日のシフトは寝返りを打って、もうひと眠り。','오늘 유일한 일정은 돌아누워서 더 자기.'],
+    ['橘猫批准了你的假期，盖了个爪印。','橘貓核准了你的假期，還蓋了個肉球章。','Day off approved. Signed with a tiny paw print.','お休みの承認欄に、猫の肉球スタンプ。','고양이가 발바닥 도장으로 휴일을 승인했어요.'],
+    ['今天可以把「稍后处理」留到明天再处理。','今天可以把「稍後處理」留到明天再處理。','On a day off, “later” can mean tomorrow.','今日の「あとで」は、明日でも大丈夫。','오늘만큼은 ‘이따가’가 내일이어도 돼요.'],
+    ['今天没有早会，早餐可以开久一点。','今天沒有早會，早餐可以開久一點。','No morning meeting. Breakfast can run over.','朝会はお休み。朝ごはんは延長してもいいかも。','아침 회의가 없으니 아침 식사는 길어져도 돼요.'],
+    ['今日待办只有一项，想做什么再说。','今日待辦只有一項，想做什麼再說。','Today’s to-do list is open to suggestions.','今日の予定は、気が向いたら決めること。','오늘 할 일은 하고 싶은 게 생기면 정하기.'],
+    ['今天的通勤路线，床、冰箱、沙发。','今天的通勤路線，床、冰箱、沙發。','Today’s commute goes from bed to fridge to couch.','本日の通勤経路はベッド、冷蔵庫、ソファ。','오늘의 출근 경로는 침대, 냉장고, 소파.'],
+    ['休息日，闹钟也该体验一下被放鸽子。','放假日，也該讓鬧鐘體驗一下被放鴿子。','Stand up your alarm clock for a change.','たまには目覚ましとの待ち合わせもすっぽかそう。','쉬는 날엔 알람과의 약속도 한 번쯤 펑크 내기.'],
+    ['散步不用带工牌，拐弯也不用打申请。','散步不用帶識別證，轉彎也不用打申請。','No work badge needed for a stroll. Detours welcome.','散歩に社員証はいりません。寄り道も申請不要。','산책엔 사원증도, 샛길로 빠질 때 결재도 필요 없죠.'],
+    ['自动回复想好了，就四个字「今天休息」。','今天的自動回覆想好了，四個字「今天休息」。','Out of office. Also out of clever auto-replies.','本日の自動返信は、ひと言「お休みです」。','오늘의 자동 응답은 딱 한마디. ‘오늘 쉽니다.’']
+  ],
+  before:[
+    ['电脑有开机时间，人也可以慢慢启动。','電腦開機要時間，人也可以慢慢啟動。','Even a computer takes a moment to start up.','パソコンも人も、起動には少し時間が必要。','컴퓨터도 부팅할 시간이 필요한걸요. 천천히 시작해요.'],
+    ['上班还有一会儿，先和咖啡碰个头。','離上班還有一會兒，先跟咖啡碰個面。','First meeting of the day? You and your coffee.','始業前に、まずはコーヒーと打ち合わせ。','출근 전 첫 미팅은 커피 한 잔과 둘이서.'],
+    ['键盘还没上班，先让它安静一会儿。','鍵盤還沒上班，先讓它安靜一會兒。','The keyboard’s still off duty. Let it enjoy the quiet.','キーボードも始業前。もう少し静かにしておこう。','키보드도 아직 출근 전. 조금 더 조용히 둘까요?'],
+    ['开工前先找找，昨天的思路存哪儿了？','開工前先找找，昨天的思路存哪了？','Quick check. Where did I save my train of thought?','昨日の考え、どのフォルダに保存したっけ？','어제 하던 생각은 어느 폴더에 저장했더라?'],
+    ['今天的好点子，可能还在路上等红灯。','今天的好點子，可能還在路上等紅燈。','Today’s bright idea might be stuck at a red light.','今日の名案は、まだ交差点で信号待ちかも。','오늘의 기막힌 아이디어는 아직 신호 대기 중일지도.'],
+    ['趁还没开工，先把喜欢的歌听完。','趁還沒開工，先把喜歡的歌聽完。','There’s still time to hear the end of that song.','始業前に、好きな曲を最後まで。','일 시작하기 전에 좋아하는 노래 한 곡 마저 들어요.'],
+    ['准备工作第一步，给水杯找个安全的位置。','準備工作第一步，幫水杯找個安全的位置。','First things first. Park the mug far from the keyboard.','まずはマグカップをキーボードから安全な距離へ。','준비 운동 첫 단계. 물컵을 키보드에서 멀리 두기.']
+  ],
+  after:[
+    ['此刻的最佳快捷键，合上电脑。','此刻的最佳快捷鍵，闔上電腦。','Best shortcut right now? Close the laptop.','今いちばんのショートカットは、パソコンを閉じること。','지금 최고의 단축키는 노트북 덮기.'],
+    ['工位上只有猫在加班。它的工资是罐头。','座位上只有貓在加班。牠的薪水是罐罐。','Only the cat’s working late. It gets paid in tuna.','残業しているのは猫だけ。お給料は猫缶です。','야근은 고양이만 해요. 수당은 참치 캔으로 받아요.'],
+    ['今天最后一道选择题，等会儿吃什么？','今天最後一道選擇題，等一下吃什麼？','Last big decision of the shift. What’s for dinner?','今日最後の選択問題。このあと何食べる？','오늘의 마지막 객관식 문제. 이제 뭐 먹지?'],
+    ['接下来最期待的通知，应该是「外卖到了」。','接下來最期待的通知，大概是「外送到了」。','Time to trade work notifications for delivery updates.','仕事の通知から、荷物のお届け通知へ。','이제 업무 알림 대신 택배 도착 알림을 볼 시간.'],
+    ['今天的班上完了，剩下的时间归你排。','今天的班上完了，剩下的時間由你排。','Shift done. The rest of the day is yours to schedule.','今日の勤務はおしまい。ここからの予定はおまかせ。','오늘 근무 끝. 남은 시간표는 내 마음대로.'],
+    ['刚才那句没说出口的妙答，留给洗澡时发挥。','剛才沒說出口的神回覆，留到洗澡時發揮。','Save that perfect comeback for the shower.','言いそびれた名回答は、お風呂で披露しよう。','아까 못 한 기막힌 대답은 샤워할 때 해 봐요.'],
+    ['下班后最短的会议，和沙发一拍即合。','下班後最短的會議，跟沙發一拍即合。','You and the couch have reached an agreement.','退勤後の会議は、ソファと満場一致で可決。','퇴근 후 소파와의 회의는 만장일치로 끝났어요.'],
+    ['今天的工位已空出，欢迎生活入座。','今天的座位已空出，歡迎生活入座。','Desk vacated. Hobbies, please take a seat.','仕事の席が空きました。趣味の方、どうぞ。','일이 자리를 비웠어요. 취미가 앉을 차례예요.']
+  ],
+  done:[
+    ['本月最后一班已结束，句号打得刚刚好。','本月最後一班已結束，句點畫得剛剛好。','Last shift of the month. A fine place for a full stop.','今月最後の勤務が終了。きれいに句点が打てました。','이달의 마지막 근무 끝. 마침표가 딱 어울리네요.'],
+    ['本月排班全部打勾，打勾的感觉真好。','本月班表全部打勾，打勾的感覺真好。','Every shift checked off. That last tick felt good.','今月のシフト、全部チェック。最後の一つは格別。','이번 달 근무표에 모두 체크. 마지막 한 칸이 짜릿해요.'],
+    ['本月进度条到站了，终点就在最右边。','本月進度條到站了，終點就在最右邊。','The progress bar made it all the way home.','今月の進捗バー、無事に右端へ到着。','이번 달 진행 막대가 드디어 오른쪽 끝에 도착했어요.'],
+    ['本月工时已集齐，橘猫友情赠送一个哈欠。','本月工時已集滿，橘貓友情贈送一個呵欠。','All shifts complete. The cat awards you one big yawn.','今月の勤務完了。猫から大あくびを一つ贈呈。','이번 달 근무 완료. 고양이가 큰 하품 하나를 드려요.'],
+    ['这个月的闹钟可以先去排下个月的班了。','這個月的鬧鐘可以先去排下個月的班了。','Your alarm clock can go plan next month’s shifts.','目覚まし時計は、もう来月のシフトを組んでいい頃。','알람 시계는 이제 다음 달 근무표를 짜러 가도 돼요.']
+  ]
+};
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function dateKey(d){return monthKey(d)+'-'+String(d.getDate()).padStart(2,'0')}
+function offsetDay(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+function prevKey(d){return monthKey(new Date(d.getFullYear(),d.getMonth()-1,1))}
 const storageKey=k=>'office-meter-v1:'+k;
 function load(k){try{const c=JSON.parse(read(storageKey(k)));return issue(c)?null:c}catch{return null}}
-// Include the preceding date so an overnight shift is split at the calendar-month boundary.
-function schedule(date,c){
+const hiddenKey='office-meter-hide-pay',pauseKey='office-meter-pause-quips';
+let masked=read(hiddenKey)==='1',paused=read(pauseKey)==='1';
+let key,personal,previous,trial,plan,money,perSec,dirty=false,selected,paintedDay='',lastNotice=0;
+const decimal=new Intl.NumberFormat(lang,{maximumFractionDigits:1});
+const dateFormat=new Intl.DateTimeFormat(lang,{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+const shortDate=new Intl.DateTimeFormat(lang,{month:'short',day:'numeric',weekday:'short'});
+const monthFormat=new Intl.DateTimeFormat(lang,{month:'long'});
+const dateDom=el('calendar'),dialog=el('pay-dialog'),desk=document.querySelector('.desk');
+const config=()=>personal||trial;
+const tr=(k,values={})=>text(k).replace(/\{(\w+)\}/g,(_,n)=>values[n]);
+const price=v=>masked?'••••••':money.format(v);
+const hours=seconds=>tr('hours',{n:decimal.format(seconds/3600)});
+function clock(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function scheduled(d,c){
+  const override=c.overrides?.[dateKey(d)];
+  return typeof override==='boolean'?override:c.days.includes(d.getDay());
+}
+function shift(d,c){
+  const start=minute(c.start),length=relative(minute(c.end),start);
+  const stamp=minutes=>+new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,start+minutes);
+  const from=stamp(0),to=stamp(length);
+  const a=c.pause?Math.min(to,Math.max(from,stamp(relative(minute(c.bs),start)))):to;
+  const b=c.pause?Math.min(to,Math.max(a,stamp(relative(minute(c.be),start)))):to;
+  return {from,to,a,b};
+}
+// Attribute hours to the calendar date on which they are worked. The last shift
+// from a saved previous month takes precedence over this month's weekly pattern.
+function schedule(date,c,prior){
   const y=date.getFullYear(),m=date.getMonth(),first=+new Date(y,m,1),end=+new Date(y,m+1,1);
-  const paid=[],breaks=[],start=minute(c.start),length=relative(minute(c.end),start);
-  for(let day=0;day<=new Date(y,m+1,0).getDate();day++){
-    if(!c.days.includes(new Date(y,m,day).getDay()))continue;
-    const stamp=offset=>+new Date(y,m,day,0,start+offset);
-    const add=(list,a,b)=>{const l=Math.max(first,stamp(a)),r=Math.min(end,stamp(b));if(r>l)list.push([l,r])};
-    if(!c.pause){add(paid,0,length);continue}
-    const a=relative(minute(c.bs),start),b=relative(minute(c.be),start);
-    add(paid,0,a);add(breaks,a,b);add(paid,b,length);
+  const paid=[],breaks=[],days=[],last=new Date(y,m+1,0).getDate();
+  let busyUntil=first,overlap=false;
+  for(let i=0;i<=last;i++){
+    const d=new Date(y,m,i),pattern=i===0&&prior?prior:c;
+    const active=scheduled(d,pattern);
+    if(i)days.push({date:d,active,from:+d,to:+offsetDay(d,1),seconds:0});
+    if(!active)continue;
+    const {from,to,a,b}=shift(d,pattern);
+    if(i&&from<busyUntil)overlap=true;
+    const add=(list,l,r)=>{
+      const left=Math.max(busyUntil,l),right=Math.min(r,end);
+      if(right>left)list.push([left,right]);
+    };
+    add(paid,from,a);add(breaks,a,b);add(paid,b,to);
+    busyUntil=Math.max(busyUntil,to);
   }
-  const total=paid.reduce((sum,[a,b])=>sum+(b-a)/1000,0);
-  return {paid,breaks,total};
+  for(const [a,b] of paid){
+    for(const entry of days)entry.seconds+=Math.max(0,Math.min(b,entry.to)-Math.max(a,entry.from))/1000;
+  }
+  const total=days.reduce((v,d)=>v+d.seconds,0);
+  const rate=c.basis==='hourly'?c.salary/3600:total?c.salary/total:0;
+  const budget=c.basis==='hourly'?rate*total:c.salary;
+  return {paid,breaks,total,end,days,rate,budget,overlap,workdays:days.filter(d=>d.active).length};
 }
 function earnings(now,c,model){
-  const midnight=+new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const midnight=+offsetDay(now,0);
   let elapsed=0,today=0,working=false;
   for(const [a,b] of model.paid){
     const until=Math.min(+now,b);
@@ -220,61 +792,347 @@ function earnings(now,c,model){
     today+=Math.max(0,until-Math.max(a,midnight))/1000;
     if(a<=now&&now<b)working=true;
   }
-  const rate=model.total?c.salary/model.total:0;
-  return {rate,elapsed,today,monthly:model.total?c.salary*(elapsed/model.total):0,daily:model.total?c.salary*(today/model.total):0,status:working?'working':model.breaks.some(([a,b])=>a<=now&&now<b)?'onBreak':'off'};
+  const {rate,budget,total}=model;
+  return {rate,elapsed,today,monthly:total?budget*(elapsed/total):0,daily:rate*today,status:working?'working':model.breaks.some(([a,b])=>a<=now&&now<b)?'onBreak':'off'};
 }
-let key,personal,plan,money,perSec;
-const decimal=new Intl.NumberFormat(lang,{maximumFractionDigits:1});
-const dateFormat=new Intl.DateTimeFormat(lang,{year:'numeric',month:'long',day:'numeric',weekday:'long'});
-function showBreak(){el('break-fields').hidden=!el('has-break').checked;for(const id of ['break-start','break-end'])el(id).required=el('has-break').checked}
-function fill(c){
-  el('salary').value=personal?String(c.salary):'';el('currency').value=c.currency;
-  for(const d of dayInputs)d.checked=c.days.includes(Number(d.value));
-  el('start').value=c.start;el('end').value=c.end;el('has-break').checked=c.pause;
-  el('break-start').value=c.bs;el('break-end').value=c.be;showBreak();
+function nextEvent(now){
+  const work=plan.paid.find(([,b])=>b>now),rest=plan.breaks.find(([,b])=>b>now);
+  if(!work&&!rest)return ['done',0];
+  if(rest&&rest[0]<=now)return [rest[1]===plan.end?'monthEnd':'leftBreak',rest[1]];
+  if(work&&work[0]<=now){
+    const end=work[1];
+    return [end===plan.end?'monthEnd':rest&&rest[0]===end?'nextBreak':'nextEnd',end];
+  }
+  return ['nextShift',Math.min(work?.[0]??Infinity,rest?.[0]??Infinity)];
 }
+function sizeLabel(m){return tr('size',{d:m.workdays,h:decimal.format(m.total/3600)})}
 function configure(date){
-  const c=personal||example;plan=schedule(date,c);
+  const c=config();plan=schedule(date,c,personal?previous:null);
+  if(plan.overlap)el('day-feedback').textContent=text('correction');
   money=new Intl.NumberFormat(lang,{style:'currency',currency:c.currency});
-  const rate=plan.total?c.salary/plan.total:0;
-  const precision=rate>0?Math.min(10,Math.max(4,Math.ceil(-Math.log10(rate))+2)):4;
+  const precision=plan.rate>0?Math.min(10,Math.max(4,Math.ceil(-Math.log10(plan.rate))+2)):4;
   perSec=new Intl.NumberFormat(lang,{style:'currency',currency:c.currency,minimumFractionDigits:precision,maximumFractionDigits:precision});
-  el('example').hidden=!!personal;el('clear').hidden=!personal;
+  el('example').hidden=!!personal;el('clear').hidden=!personal;el('copy-last').hidden=!previous;
+  el('math-note').textContent=text(c.basis==='hourly'?'hourlyFormula':'monthFormula');
+  el('calc-code').textContent=c.currency;
+  el('plan-size').textContent=sizeLabel(plan);
+  el('cal-month').textContent=tr('calTitle',{n:monthFormat.format(date)});
+  if(el('cost').dataset.code!==c.currency){conversionSource='minutes';el('cost').dataset.code=c.currency}
+  recalculate();
+  paintedDay='';lineContext='';
 }
-function clock(s){s=Math.floor(s);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')}
-function render(){
-  const date=new Date(),next=monthKey(date);
-  if(next!==key){key=next;personal=load(key);configure(date);fill(personal||example);el('feedback').textContent=''}
-  const v=earnings(date,personal||example,plan);
-  el('today').textContent=money.format(v.daily);el('monthly').textContent=money.format(v.monthly);
-  el('second').textContent=perSec.format(v.rate);el('hour').textContent=money.format(v.rate*3600);
-  el('time').textContent=clock(v.today);el('status').textContent=text(v.status);el('status').dataset.on=String(v.status==='working');
+const buttons=[],weekBars=[];
+for(const n of weekdays){
+  const label=document.createElement('span');
+  label.textContent=dayName.format(new Date(2024,0,7+n));
+  el('weekdays').appendChild(label);
+}
+function chooseDay(n){
+  if(!plan.days[n-1])return;
+  selected=n;paintSelection();el('day-feedback').textContent='';
+}
+function paintSelection(){
+  for(const [i,b] of buttons.entries())b.setAttribute('aria-pressed',String(i+1===selected));
+  for(const {button,day} of weekBars)button.classList.toggle('active',day===selected);
+  const c=config(),entry=plan.days[selected-1],d=entry.date,change=el('change-day');
+  const changed=entry.active!==c.days.includes(d.getDay());
+  change.textContent=text(changed?'resetDay':entry.active?'skip':'add');
+  el('detail-date').textContent=shortDate.format(d)+' · '+text(entry.active?'workday':'dayOff');
+  el('detail-income').textContent=entry.seconds?tr('totalPay',{n:price(entry.seconds*plan.rate)}):'';
+  const track=el('shift-track');
+  track.replaceChildren();track.hidden=!entry.active;
+  let note='';
+  if(entry.active){
+    const end=(minute(c.start)>minute(c.end)?text('overnight')+' ':'')+c.end;
+    el('detail-time').textContent=c.start+' – '+end+' · '+hours(entry.seconds);
+    const {from,to,a,b}=shift(d,c);
+    for(const [l,r,kind] of [[from,a,'paid'],[a,b,'unpaid'],[b,to,'paid']]){
+      if(r<=l)continue;
+      const seg=document.createElement('i');seg.style.flexGrow=String((r-l)/1000);seg.className=kind;track.appendChild(seg);
+    }
+    note=c.pause?text('unpaid')+' '+c.bs+' – '+c.be:'';
+  }else{
+    el('detail-time').textContent=entry.seconds?hours(entry.seconds):text('restDay');
+    const nx=plan.days.find(x=>x.date>d&&x.active);
+    note=nx?text('nextDay')+' · '+shortDate.format(nx.date)+' '+c.start:text('noMore');
+  }
+  if(minute(c.end)<minute(c.start)||entry.seconds&&!entry.active)note+=(note?' · ':'')+text('noteDay');
+  el('detail-note').textContent=note;
+}
+function drawDays(date){
+  const today=date.getDate(),c=config();
+  if(paintedDay&&selected===Number(paintedDay.slice(-2)))selected=today;
+  if(!selected||!plan.days[selected-1])selected=today;
+  paintedDay=dateKey(date);
+  buttons.length=0;dateDom.replaceChildren();
+  for(const entry of plan.days){
+    const d=entry.date,n=d.getDate(),b=document.createElement('button');
+    b.type='button';b.id='day-'+n;b.className='day';
+    b.textContent=n;
+    if(n===1)b.style.gridColumnStart=String(weekdays.indexOf(d.getDay())+1);
+    const adjusted=entry.active!==c.days.includes(d.getDay());
+    b.classList.toggle('scheduled',entry.active);b.classList.toggle('changed',adjusted);
+    if(n===today){b.classList.add('today');b.setAttribute('aria-current','date')}
+    b.setAttribute('aria-label',[shortDate.format(d),text(entry.active?'workday':'dayOff'),adjusted?text('adjusted'):'',entry.seconds?hours(entry.seconds):''].filter(Boolean).join(' '));
+    b.addEventListener('click',()=>chooseDay(n));buttons.push(b);dateDom.appendChild(b);
+  }
+  weekBars.length=0;el('week-chart').replaceChildren();
+  const monday=today-weekdays.indexOf(date.getDay());
+  const priorDays=monday<1&&personal&&previous?schedule(offsetDay(date,-today),previous).days:null;
+  el('week-title').textContent=text(monday<1&&!priorDays?'weekPartial':'week');
+  for(let i=0;i<7;i++){
+    const day=monday+i;
+    const entry=day<1?priorDays?.[priorDays.length+day-1]:plan.days[day-1];
+    const button=document.createElement('button'),outer=document.createElement('i'),inner=document.createElement('b');
+    button.className='bar';button.type='button';button.disabled=!entry||day<1;button.id='week-'+i;
+    outer.appendChild(inner);
+    button.append(outer,dayName.format(offsetDay(date,day-today)));
+    if(entry){if(day>=1)button.addEventListener('click',()=>chooseDay(day));button.setAttribute('aria-label',shortDate.format(entry.date)+' · '+hours(entry.seconds));button.title=shortDate.format(entry.date)+' · '+hours(entry.seconds)}
+    el('week-chart').appendChild(button);weekBars.push({button,day,entry,outer,inner});
+  }
+  const max=Math.max(1,...weekBars.map(i=>i.entry?.seconds||0));
+  for(const {outer,entry} of weekBars)outer.style.height=(entry?100*entry.seconds/max:0)+'%';
+  paintSelection();
+}
+function drawWeek(date,v){
+  let seconds=0;
+  for(const {day,entry,inner} of weekBars){
+    const elapsed=!entry||day>date.getDate()?0:day===date.getDate()?v.today:entry.seconds;
+    seconds+=elapsed;inner.style.height=(entry?.seconds?100*elapsed/entry.seconds:0)+'%';
+  }
+  el('week-total').textContent=hours(seconds);
+}
+el('to-today').addEventListener('click',()=>{render();chooseDay(new Date().getDate())});
+el('change-day').addEventListener('click',()=>{
+  const now=new Date();if(monthKey(now)!==key){render();return}
+  const entry=plan.days[selected-1],d=entry.date,c=config(),edits={...c.overrides};
+  if(c.days.includes(d.getDay())===entry.active)edits[dateKey(d)]=!entry.active;else delete edits[dateKey(d)];
+  const next={...c,overrides:edits},test=schedule(now,next,personal?previous:null);
+  if(!Number.isFinite(test.budget)){el('day-feedback').textContent=text('payError');return}
+  if(!test.total||test.overlap){el('day-feedback').textContent=text(test.overlap?'correction':'noHours');return}
+  if(personal){
+    if(!canWrite(now))return;
+    personal=next;el('day-feedback').textContent='';const saved=persist();notice(saved?'updated':'temporary');
+  }else{trial=next;el('day-feedback').textContent=Object.keys(edits).length?text('sampleEdit'):''}
+  configure(now);render();
+});
+// Keep a separate shuffled deck per situation. No salary text survives masking.
+let lineContext='',lineIndex=-1,lastChange=0;
+const decks=new Map();
+function drawLine(context,manual=false){
+  const now=Date.now(),id=context+'-'+masked;
+  if(!manual&&id===lineContext&&(paused||Math.abs(now-lastChange)<12000))return;
+  let deck=decks.get(id);
+  if(!deck)decks.set(id,deck={indices:[],last:-1});
+  const source=quips[context];
+  if(!deck.indices.length){
+    const pool=deck.indices=source.map((_,i)=>i).filter(i=>!masked||!source[i][0].includes('{m'));
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    if(pool.length>1&&pool[pool.length-1]===deck.last)[pool[0],pool[pool.length-1]]=[pool[pool.length-1],pool[0]];
+  }
+  lineIndex=deck.last=deck.indices.pop();lastChange=now;lineContext=id;
+  el('quip').textContent=source[lineIndex][langs.indexOf(lang)].replace(/\{m(\d+)\}/g,(_,m)=>price(plan.rate*60*m));
+}
+function setPause(){
+  const b=el('pause-quips');b.setAttribute('aria-pressed',String(paused));b.title=text(paused?'resumeQuips':'pauseQuips');b.setAttribute('aria-label',b.title);
+}
+setPause();
+el('pause-quips').addEventListener('click',()=>{
+  paused=!paused;setPause();lastChange=Date.now();
+  try{localStorage.setItem(pauseKey,paused?'1':'0')}catch{}
+});
+el('shuffle').addEventListener('click',()=>render(true));
+function contextFor(date,v,target){
+  if(v.status!=='off')return v.status;
+  if(!target)return 'done';
+  const today=plan.days[date.getDate()-1];
+  if(!today.seconds&&!today.active)return 'off';
+  return target<today.to?'before':'after';
+}
+let conversionSource='minutes';
+const presets=[...document.querySelectorAll('[data-min]')];
+function recalculate(){
+  const byTime=conversionSource==='minutes',field=el(conversionSource),out=el(byTime?'cost':'minutes');
+  el('calculator').hidden=masked;el('unmask').hidden=!masked;
+  const n=Number(field.value);
+  const result=byTime?n*plan.rate*60:n/(plan.rate*60);
+  const error=n<0||!Number.isFinite(n)?'invalid':!byTime&&!plan.rate?'noRate':!Number.isFinite(result)?'invalid':'';
+  el('calc-note').textContent=masked||!field.value||!error?'':text(error);
+  if(masked){el('cost').value='';el('minutes').value='15';conversionSource='minutes'}
+  else out.value=field.value&&!error?String(+result.toFixed(result>0&&result<.01?6:2)):'';
+  for(const b of presets)b.classList.toggle('chosen',byTime&&n===Number(b.dataset.min));
+}
+for(const id of ['minutes','cost'])el(id).addEventListener('input',()=>{conversionSource=id;recalculate()});
+for(const b of presets)b.addEventListener('click',()=>{el('minutes').value=b.dataset.min;conversionSource='minutes';recalculate()});
+function updateMask(){
+  el('hide-label').textContent=text(masked?'showPay':'hidePay');
+  el('hide-pay').setAttribute('aria-pressed',String(masked));
+  el('salary').hidden=masked;el('salary').disabled=masked;
+  el('salary-cover').hidden=!masked;el('salary-cover').setAttribute('aria-label',text('showPay'));
+  if(plan){paintSelection();recalculate();estimate()}
+}
+function togglePay(){
+  masked=!masked;
+  try{localStorage.setItem(hiddenKey,masked?'1':'0')}catch{}
+  updateMask();render();
+}
+el('hide-pay').addEventListener('click',togglePay);
+el('salary-cover').addEventListener('click',()=>{togglePay();el('salary').focus()});
+el('unmask').addEventListener('click',togglePay);
+function render(manual=false){
+  const date=new Date();
+  if(monthKey(date)!==key)syncMonth(date,'rollover');
+  if(lastNotice&&Date.now()>lastNotice){el('notice').hidden=true;lastNotice=0}
+  const v=earnings(date,config(),plan),[event,target]=nextEvent(+date),context=contextFor(date,v,target);
+  if(paintedDay!==dateKey(date))drawDays(date);
+  drawWeek(date,v);drawLine(context,manual===true);
+  desk.classList.toggle('asleep',context!=='working');
+  const amount=price(v.daily);
+  el('today').textContent=amount;
+  el('today').dataset.size=amount.length>11?'long':amount.length>8?'mid':'normal';
+  el('monthly').textContent=price(v.monthly);
+  el('example').textContent=masked?text('sample'):tr('sampleNote',{n:money.format(example.salary).replace(/([.,])00$/,'')});
+  el('second').textContent=masked?'••••':perSec.format(v.rate);el('hour').textContent=price(v.rate*3600);
+  el('time').textContent=clock(v.today);
+  el('status').textContent=text(context==='off'?'dayOff':context==='done'?'finishMonth':context);
+  el('status').dataset.on=String(context==='working');
+  const seconds=Math.ceil((target-date)/1000),days=Math.floor(seconds/86400);
+  el('until-label').textContent=text(event);
+  el('until-time').textContent=target?(days?days+' '+text('dayUnit')+' ':'')+clock(seconds%86400):'';
   const pct=plan.total?100*v.elapsed/plan.total:0;
-  el('pct').textContent=decimal.format(pct)+'%';el('progress').style.width=pct+'%';
+  el('month-total').textContent=tr('totalPay',{n:price(plan.budget)});
+  el('pct').textContent=decimal.format(Math.min(pct,pct<100?99.9:100))+'%';el('progress').style.width=pct+'%';
   el('elapsed').textContent=text('used').replace('{n}',decimal.format(v.elapsed/3600));
   el('scheduled').textContent=text('planned').replace('{n}',decimal.format(plan.total/3600));
   el('date').textContent=dateFormat.format(date);
 }
-function feedback(k,error=false){el('feedback').textContent=text(k);el('feedback').classList.toggle('error',error)}
-el('has-break').addEventListener('change',showBreak);
+function showBreak(){
+  const on=el('has-break').checked;el('break-fields').hidden=!on;
+  for(const id of ['break-start','break-end'])el(id).required=on;
+}
+function showBasis(){el('salary-label').textContent=text(el('by-hour').checked?'hourly':'salary')}
+function cleanOverrides(c,month){
+  const overrides={};
+  for(const [k,v] of Object.entries(c.overrides||{})){
+    if(k.slice(0,7)!==month||typeof v!=='boolean'||!/^\d{4}-\d\d-\d\d$/.test(k))continue;
+    const d=new Date(k+'T12:00:00');
+    if(dateKey(d)===k&&v!==c.days.includes(d.getDay()))overrides[k]=v;
+  }
+  return overrides;
+}
+function readForm(){
+  const c={salary:el('salary').valueAsNumber,basis:el('by-hour').checked?'hourly':'monthly',currency:el('currency').value,days:dayInputs.filter(i=>i.checked).map(i=>Number(i.value)),start:el('start').value,end:el('end').value,pause:el('has-break').checked,bs:el('break-start').value,be:el('break-end').value,overrides:config().overrides};
+  c.overrides=cleanOverrides(c,key);return c;
+}
+function estimate(){
+  const c=readForm(),problem=issue(c),m=problem?null:schedule(new Date(),c,previous);
+  let str=problem?text(problem):m.overlap?text('correction'):!m.total?text('noHours'):sizeLabel(m);
+  if(!m&&el('salary').value==='')str=text('intro');
+  if(m&&m.total&&!m.overlap&&!masked){
+    const fmt=new Intl.NumberFormat(lang,{style:'currency',currency:c.currency});
+    str+=' · '+(c.basis==='hourly'?tr('totalPay',{n:fmt.format(m.budget)}):tr('ratePerHour',{n:fmt.format(m.rate*3600)}));
+  }
+  el('estimate').textContent=str;
+  el('estimate').hidden=!m&&!el('salary').value;
+}
+let formStamp;
+function fill(c,includePay=!!personal){
+  delete drafts.monthly;delete drafts.hourly;
+  el('salary').value=includePay?String(c.salary):'';el('currency').value=c.currency;
+  el('by-month').checked=c.basis!=='hourly';el('by-hour').checked=c.basis==='hourly';
+  for(const d of dayInputs)d.checked=c.days.includes(Number(d.value));
+  el('start').value=c.start;el('end').value=c.end;el('has-break').checked=c.pause;
+  el('break-start').value=c.bs;el('break-end').value=c.be;showBreak();showBasis();
+  dirty=false;formStamp=JSON.stringify(readForm());
+  el('reload-pay').hidden=true;el('feedback').textContent='';estimate();
+}
+function notice(k){
+  el('notice').textContent=text(k);el('notice').hidden=false;lastNotice=Date.now()+3400;
+}
+function feedback(k,error=false){el('feedback').textContent=k?text(k):'';el('feedback').classList.toggle('error',error)}
+let stored=null;
+function canWrite(now){
+  if(stored===read(storageKey(key)))return true;
+  syncMonth(now,'changed');render();if(!dialog.open)notice('changed');return false;
+}
+function persist(){
+  try{
+    const next=JSON.stringify(personal);localStorage.setItem(storageKey(key),next);stored=next;return true;
+  }catch{return false}
+}
+function syncMonth(date,reason){
+  const newKey=monthKey(date);
+  if(key!==newKey)selected=date.getDate();
+  key=newKey;previous=load(prevKey(date));stored=read(storageKey(key));personal=load(key);
+  trial={...example,overrides:{}};el('day-feedback').textContent='';
+  configure(date);
+  if(!dirty){fill(config());return}
+  el('reload-pay').hidden=false;estimate();feedback(reason,true);
+}
+function formChanged(){
+  showBreak();showBasis();estimate();
+  dirty=JSON.stringify(readForm())!==formStamp;
+  if(el('reload-pay').hidden)feedback(dirty?'unsaved':'');
+}
+function openSettings(){
+  render();if(!dirty)fill(config());dialog.showModal();
+  el(masked?'salary-cover':'salary').focus();
+}
+el('close-pay').setAttribute('aria-label',text('close'));
+for(const id of ['open-settings','example'])el(id).addEventListener('click',openSettings);
+function cancelEdit(){
+  if(dirty&&!confirm(text('discard')))return;
+  fill(config());dialog.close();
+}
+el('close-pay').addEventListener('click',cancelEdit);
+dialog.addEventListener('cancel',e=>{e.preventDefault();cancelEdit()});
+el('pay-form').addEventListener('input',formChanged);
+el('pay-form').addEventListener('change',formChanged);
+const drafts={};
+function rememberAmount(){
+  const mode=el('by-hour').checked?'hourly':'monthly';
+  drafts[mode]=el('salary').value;
+}
+el('salary').addEventListener('input',rememberAmount);
+el('basis').addEventListener('change',()=>{
+  const c=config(),mode=el('by-hour').checked?'hourly':'monthly';
+  el('salary').value=drafts[mode]??(personal&&(c.basis||'monthly')===mode?String(c.salary):'');
+  formChanged();
+});
+el('reload-pay').addEventListener('click',()=>{fill(config());render()});
+el('copy-last').addEventListener('click',()=>{
+  if(!previous||(dirty||personal)&&!confirm(text('useLast')))return;
+  const stamp=formStamp,conflict=!el('reload-pay').hidden;
+  fill(previous,true);formStamp=stamp;rememberAmount();formChanged();
+  if(conflict){el('reload-pay').hidden=false;feedback('changed',true)}
+});
 el('pay-form').addEventListener('submit',event=>{
   event.preventDefault();
   const now=new Date();
   if(monthKey(now)!==key){render();return}
-  const c={salary:el('salary').valueAsNumber,currency:el('currency').value,days:dayInputs.filter(i=>i.checked).map(i=>Number(i.value)),start:el('start').value,end:el('end').value,pause:el('has-break').checked,bs:el('break-start').value,be:el('break-end').value};
-  const problem=issue(c);
+  const c=readForm(),problem=issue(c);
+  if(masked&&problem==='payError'){feedback('needPay',true);el('salary-cover').focus();return}
   if(problem){feedback(problem,true);({daysError:dayInputs[0],breakError:el('break-start'),shiftError:el('end'),payError:el('salary')})[problem].focus();return}
-  personal=c;configure(now);render();
-  try{localStorage.setItem(storageKey(key),JSON.stringify(c));feedback('saved')}catch{feedback('temporary',true)}
+  const model=schedule(now,c,previous);
+  if(model.overlap||!model.total||!Number.isFinite(model.budget)){feedback(model.overlap?'correction':!model.total?'noHours':'payError',true);return}
+  if(!canWrite(now)||!el('reload-pay').hidden&&!confirm(text('replace')))return;
+  personal=c;el('day-feedback').textContent='';configure(now);fill(c);render();
+  const message=persist()?'saved':'temporary';feedback(message,message==='temporary');
+  if(dialog.open)dialog.close();notice(message);
 });
 el('clear').addEventListener('click',()=>{
-  if(!confirm(text('confirmClear')))return;
+  const now=new Date();
+  if(monthKey(now)!==key){render();return}
+  if(!canWrite(now)||!confirm(text('confirmClear')))return;
   try{localStorage.removeItem(storageKey(key))}catch{feedback('clearError',true);return}
-  key=null;render();el('salary').focus();
+  dirty=false;key=null;render();el(masked?'salary-cover':'salary').focus();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
-window.addEventListener('pageshow',render);
-window.addEventListener('storage',e=>{if(e.key===storageKey(key)||e.key===null){key=null;render()}});
-render();setInterval(render,1000);
+window.addEventListener('pageshow',()=>render());
+window.addEventListener('storage',e=>{
+  if(e.key===hiddenKey&&e.newValue==='1'){masked=true;updateMask();render()}
+  if(e.key===storageKey(key)||e.key===storageKey(prevKey(new Date()))||e.key===null){syncMonth(new Date(),'changed');render()}
+});
+updateMask();render();setInterval(()=>{if(!document.hidden)render()},1000);
 </script>
 </body></html>
